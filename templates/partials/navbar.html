@@ -1,0 +1,97 @@
+<header class="site-header" id="siteHeader">
+  <div class="nav-wrap">
+    <a class="brand" href="{{ url_for('customer.home') }}" aria-label="Munchzy home">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" class="brand-mark">
+      <span class="brand-word">Munchzy<span class="brand-dot">.</span></span>
+    </a>
+
+    <a class="nav-location" href="{{ url_for('customer.home') }}#discover" title="Browse food in Bengaluru">
+      <span class="pin">📍</span>
+      <span>Bengaluru</span>
+      <span class="chev">▾</span>
+    </a>
+
+    <form class="nav-search" action="{{ url_for('customer.restaurants') }}" method="get" role="search" data-search-form autocomplete="off">
+      <span class="search-icon" aria-hidden="true">🔎</span>
+      <input type="search" name="q" placeholder="Search biryani, pizza, cafes…"
+             aria-label="Search restaurants, dishes or cuisines"
+             value="{% if request.endpoint == 'customer.restaurants' %}{{ request.args.get('q', '') }}{% endif %}"
+             data-search-input>
+      <div class="suggest-panel" data-suggest hidden></div>
+    </form>
+
+    <div class="nav-actions">
+      <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+        <span class="theme-icon">🌙</span>
+      </button>
+
+      {% if current_user %}
+        {% if current_user.role == 'customer' %}
+          <a href="{{ url_for('orders.cart') }}" class="icon-btn cart-btn" data-cart-open aria-label="Open cart">
+            <span aria-hidden="true">🛒</span>
+            <span class="cart-badge" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>
+          </a>
+        {% endif %}
+
+        <details class="user-menu">
+          <summary class="avatar" aria-label="Open account menu" title="{{ current_user.name }}">
+            {{ current_user.name|initials }}
+          </summary>
+          <div class="user-dropdown">
+            <div class="user-dropdown-head">
+              <strong>{{ current_user.name }}</strong>
+              <span>{{ 'Restaurant partner' if current_user.role == 'owner' else 'Munchzy customer' }}</span>
+            </div>
+            {% if current_user.role == 'owner' %}
+              <a href="{{ url_for('owner.dashboard') }}">📊 Dashboard</a>
+              <a href="{{ url_for('owner.orders') }}">🧾 Orders</a>
+              <a href="{{ url_for('owner.menu') }}">🍽️ Menu</a>
+              <a href="{{ url_for('owner.profile') }}">🏪 Restaurant profile</a>
+            {% else %}
+              <a href="{{ url_for('customer.profile') }}">👤 Your profile</a>
+              <a href="{{ url_for('orders.history') }}">🧾 Your orders</a>
+              <a href="{{ url_for('customer.favorites') }}">💚 Favourites</a>
+              <a href="{{ url_for('orders.cart') }}">🛒 Your cart</a>
+            {% endif %}
+            <form action="{{ url_for('auth.logout') }}" method="post">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button type="submit" class="dropdown-logout">↩ Log out</button>
+            </form>
+          </div>
+        </details>
+      {% else %}
+        <a class="btn btn-quiet nav-login" href="{{ url_for('auth.login') }}">Log in</a>
+        <a class="btn btn-primary nav-signup" href="{{ url_for('auth.signup_customer') }}">Sign up</a>
+      {% endif %}
+
+      <button type="button" class="icon-btn mobile-toggle" data-mobile-toggle aria-label="Open menu" aria-expanded="false">
+        <span class="hamburger" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" data-mobile-nav hidden>
+    <form class="mobile-search" action="{{ url_for('customer.restaurants') }}" method="get" role="search" data-search-form autocomplete="off">
+      <span aria-hidden="true">🔎</span>
+      <input type="search" name="q" placeholder="Search food, dishes, cuisines…" data-search-input>
+      <div class="suggest-panel" data-suggest hidden></div>
+    </form>
+    <nav class="mobile-links">
+      <a href="{{ url_for('customer.home') }}">🏠 Home</a>
+      <a href="{{ url_for('customer.restaurants') }}">🍴 All restaurants</a>
+      {% if current_user and current_user.role == 'customer' %}
+        <a href="{{ url_for('orders.history') }}">🧾 My orders</a>
+        <a href="{{ url_for('customer.favorites') }}">💚 Favourites</a>
+        <a href="{{ url_for('customer.profile') }}">👤 Profile</a>
+      {% elif current_user and current_user.role == 'owner' %}
+        <a href="{{ url_for('owner.dashboard') }}">📊 Dashboard</a>
+        <a href="{{ url_for('owner.menu') }}">🍽️ Menu</a>
+        <a href="{{ url_for('owner.orders') }}">🧾 Orders</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">🔐 Log in</a>
+        <a href="{{ url_for('auth.signup_customer') }}">✨ Create account</a>
+        <a href="{{ url_for('auth.signup_owner') }}">🏪 List your restaurant</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>

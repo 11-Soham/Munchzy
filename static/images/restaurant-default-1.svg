@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Restaurant kitchen">
+  <defs>
+    <linearGradient id="d1bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b4232d"/>
+      <stop offset="0.55" stop-color="#e23744"/>
+      <stop offset="1" stop-color="#f08a3c"/>
+    </linearGradient>
+    <radialGradient id="d1curry" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#ffc46a"/>
+      <stop offset="1" stop-color="#e07a1f"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#d1bg)"/>
+  <circle cx="680" cy="70" r="150" fill="#fff4e0" opacity="0.1"/>
+  <circle cx="110" cy="440" r="130" fill="#2a0d10" opacity="0.12"/>
+  <path d="M0 430c110-50 230-50 330 0s240 50 470-6" stroke="#fff4e0" stroke-width="3" opacity="0.16" fill="none"/>
+  <circle cx="400" cy="250" r="150" fill="#fff4e0" opacity="0.95"/>
+  <circle cx="400" cy="250" r="126" fill="#f6e2cc"/>
+  <circle cx="400" cy="250" r="104" fill="url(#d1curry)"/>
+  <g fill="#8f2c14">
+    <ellipse cx="368" cy="222" rx="26" ry="19" transform="rotate(-16 368 222)"/>
+    <ellipse cx="438" cy="270" rx="24" ry="18" transform="rotate(12 438 270)"/>
+    <ellipse cx="392" cy="300" rx="20" ry="15" transform="rotate(-8 392 300)"/>
+  </g>
+  <g fill="#fff6e5">
+    <ellipse cx="424" cy="204" rx="38" ry="20"/>
+    <ellipse cx="450" cy="218" rx="17" ry="9"/>
+  </g>
+  <path d="M340 268c18 18 42 24 66 16" stroke="#fff6e5" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <g fill="#2f7d43">
+    <circle cx="360" cy="300" r="6"/><circle cx="444" cy="234" r="5"/><circle cx="410" cy="256" r="4"/>
+  </g>
+  <g stroke="#fff4e0" stroke-width="9" stroke-linecap="round" opacity="0.9">
+    <path d="M228 182v136M218 182c-8 16-8 34 0 48M238 182c8 16 8 34 0 48"/>
+    <path d="M572 180c-14 2-22 20-22 42 0 18 8 30 22 32v64"/>
+  </g>
+  <text x="400" y="448" text-anchor="middle" font-family="'Baloo 2','Trebuchet MS',sans-serif" font-size="30" font-weight="700" fill="#fff4e0">Tomato kitchen</text>
+</svg>

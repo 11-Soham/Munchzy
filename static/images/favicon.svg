@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Munchzy">
+  <defs>
+    <linearGradient id="mzFav" x1="8" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5a623"/>
+      <stop offset="1" stop-color="#e23744"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#mzFav)"/>
+  <path d="M15 33h34c0 10.6-7.6 18-17 18s-17-7.4-17-18Z" fill="#fff8f1"/>
+  <path d="M12 31h40" stroke="#fff8f1" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M26 26c0-2.2 2.1-2.6 2.1-4.8M32 26c0-2.2 2.1-2.6 2.1-4.8M38 26c0-2.2 2.1-2.6 2.1-4.8" stroke="#fff8f1" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="32" cy="41" r="3.4" fill="#f5a623"/>
+</svg>

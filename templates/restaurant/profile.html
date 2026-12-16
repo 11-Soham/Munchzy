@@ -1,0 +1,169 @@
+{% extends "restaurant/base.html" %}
+
+{% block content %}
+<div class="owner-page-head">
+  <div>
+    <span class="eyebrow">Your storefront</span>
+    <h2>Restaurant profile</h2>
+    <p>Everything customers see before they order. Keep it warm and honest.</p>
+  </div>
+  <a class="btn btn-quiet" href="{{ url_for('customer.restaurant_detail', restaurant_id=restaurant.id) }}" target="_blank" rel="noopener">
+    👀 View storefront
+  </a>
+</div>
+
+<div class="profile-settings-grid">
+  <form action="{{ url_for('owner.profile') }}" method="post" enctype="multipart/form-data" class="owner-panel settings-form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <div class="owner-panel-head">
+      <div><h2>Restaurant details</h2><span>Name, cuisine and address</span></div>
+    </div>
+
+    <div class="form-grid">
+      <label class="field span-2">
+        <span>Restaurant name</span>
+        <input type="text" name="name" value="{{ restaurant.name }}" maxlength="80" required minlength="3">
+      </label>
+      <label class="field span-2">
+        <span>Cuisines</span>
+        <input type="text" name="cuisines" value="{{ restaurant.cuisines }}" maxlength="140" required>
+        <small>Comma separated, like “Biryani, Mughlai, Kebabs”.</small>
+      </label>
+      <label class="field span-2">
+        <span>Short description</span>
+        <textarea name="description" rows="3" maxlength="400" placeholder="What makes your kitchen special?">{{ restaurant.description }}</textarea>
+      </label>
+      <label class="field span-2">
+        <span>Street address</span>
+        <input type="text" name="address" value="{{ restaurant.address }}" maxlength="200" required>
+      </label>
+      <label class="field">
+        <span>Area</span>
+        <select name="area" required>
+          {% for area in areas %}
+            <option {% if restaurant.area == area %}selected{% endif %}>{{ area }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>City</span>
+        <input type="text" name="city" value="{{ restaurant.city }}" required>
+      </label>
+      <label class="field">
+        <span>Opens at</span>
+        <input type="time" name="opening_time" value="{{ restaurant.opening_time }}" required>
+      </label>
+      <label class="field">
+        <span>Closes at</span>
+        <input type="time" name="closing_time" value="{{ restaurant.closing_time }}" required>
+        <small>Closing after midnight? Use a time like 01:30 — that's fine.</small>
+      </label>
+      <label class="field">
+        <span>Food type</span>
+        <select name="veg_type">
+          <option value="both" {% if restaurant.veg_type == 'both' %}selected{% endif %}>Veg &amp; non-veg</option>
+          <option value="veg" {% if restaurant.veg_type == 'veg' %}selected{% endif %}>Pure veg</option>
+          <option value="nonveg" {% if restaurant.veg_type == 'nonveg' %}selected{% endif %}>Non-veg only</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Offer banner</span>
+        <input type="text" name="offer" value="{{ restaurant.offer }}" maxlength="60" placeholder="50% OFF up to ₹100">
+        <small>Leave blank to hide the offer ribbon.</small>
+      </label>
+    </div>
+
+    <div class="form-section-label"><span>🖼️</span> Cover image</div>
+    <div class="current-image-row">
+      <img src="{{ restaurant.image }}" alt="{{ restaurant.name }} cover"
+           onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+      <div>
+        <strong>Current cover</strong>
+        <p class="muted-small">Upload a new photo, paste an image URL, or pick one of the illustrated defaults below.</p>
+      </div>
+    </div>
+
+    <div class="image-picker compact">
+      {% for filename, label in default_images %}
+        <label class="image-choice">
+          <input type="radio" name="image_choice" value="{{ filename }}">
+          <img src="{{ url_for('static', filename='images/' ~ filename) }}" alt="{{ label }}">
+          <span>{{ label }}</span>
+        </label>
+      {% endfor %}
+    </div>
+
+    <div class="form-grid">
+      <label class="field span-2">
+        <span>Or paste an image URL</span>
+        <input type="url" name="image_url" placeholder="https://images.unsplash.com/..." value="{% if restaurant.image.startswith('http') %}{{ restaurant.image }}{% endif %}">
+      </label>
+      <label class="field span-2">
+        <span>Or upload an image</span>
+        <input type="file" name="image_file" accept="image/*">
+        <small>JPG, PNG, WebP or SVG under 5 MB.</small>
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save restaurant profile</button>
+      <a class="btn btn-quiet" href="{{ url_for('owner.dashboard') }}">Cancel</a>
+    </div>
+  </form>
+
+  <aside class="settings-aside">
+    <section class="owner-panel">
+      <div class="owner-panel-head">
+        <div><h2>Owner account</h2><span>Login and contact details</span></div>
+      </div>
+      <form action="{{ url_for('owner.update_account') }}" method="post" class="stack-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label class="field">
+          <span>Your name</span>
+          <input type="text" name="name" value="{{ current_user.name }}" required minlength="2">
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" name="email" value="{{ current_user.email }}" required>
+        </label>
+        <label class="field">
+          <span>Mobile</span>
+          <input type="tel" name="mobile" value="{{ current_user.mobile }}" pattern="[6-9][0-9]{9}" maxlength="10" required>
+        </label>
+        <button type="submit" class="btn btn-quiet full-width">Update account</button>
+      </form>
+    </section>
+
+    <section class="owner-panel">
+      <div class="owner-panel-head">
+        <div><h2>Storefront status</h2><span>Open or closed right now</span></div>
+      </div>
+      <div class="status-preview {{ 'is-open' if restaurant.is_open else 'is-closed' }}">
+        <span class="status-preview-dot"></span>
+        <div>
+          <strong>{{ 'Open and accepting orders' if restaurant.is_open else 'Closed for now' }}</strong>
+          <p>{{ restaurant.opening_time|clock_time }} – {{ restaurant.closing_time|clock_time }} daily</p>
+        </div>
+      </div>
+      <form action="{{ url_for('owner.toggle_open') }}" method="post" class="stack-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ url_for('owner.profile') }}">
+        <button type="submit" class="btn {{ 'btn-quiet' if restaurant.is_open else 'btn-primary' }} full-width">
+          {{ 'Mark restaurant closed' if restaurant.is_open else 'Open for orders' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="owner-panel tip-panel">
+      <h3>💡 Storefront tips</h3>
+      <ul class="tip-list">
+        <li>A clear cover photo gets more taps than a generic one.</li>
+        <li>Keep your cuisine tags specific — they power search.</li>
+        <li>Offers appear as a ribbon on your card and in the Offers rail.</li>
+        <li>Closing time can cross midnight for late-night kitchens.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

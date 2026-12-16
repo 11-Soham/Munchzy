@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container page-head">
+  <div>
+    <span class="eyebrow">Tell us everything</span>
+    <h1>Rate your order <span class="heading-emoji">⭐</span></h1>
+    <p>{{ order_code(order) }} · {{ order.restaurant_name }} · {{ order.created_at|friendly_time }}</p>
+  </div>
+  <a class="see-all" href="{{ url_for('orders.history') }}">← Back to orders</a>
+</section>
+
+<div class="container review-form-layout">
+  <form action="{{ url_for('orders.review', order_id=order.id) }}" method="post" class="review-form-card">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <div class="review-form-hero">
+      <img src="{{ order.restaurant_image }}" alt=""
+           onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+      <div>
+        <span class="eyebrow">How was it?</span>
+        <h2>{{ order.restaurant_name }}</h2>
+        <p>Your honest take helps the kitchen (and the next hungry human).</p>
+      </div>
+    </div>
+
+    <fieldset class="star-field">
+      <legend>Your rating</legend>
+      <div class="star-input">
+        {% for star in [5, 4, 3, 2, 1] %}
+          <input type="radio" name="rating" id="star-{{ star }}" value="{{ star }}" {% if loop.first %}required{% endif %}>
+          <label for="star-{{ star }}" title="{{ star }} star{{ 's' if star != 1 else '' }}">★<span>{{ star }}</span></label>
+        {% endfor %}
+      </div>
+      <p class="star-hint">1 = not again · 5 = absolutely again</p>
+    </fieldset>
+
+    <label class="field">
+      <span>Your review (optional)</span>
+      <textarea name="comment" rows="5" maxlength="500" placeholder="What did you love? Anything the kitchen could do better?"></textarea>
+    </label>
+
+    <div class="review-order-recap">
+      <span>Your order</span>
+      {% for item in items %}
+        <p>{{ item.name }} · {{ item.portion }} × {{ item.quantity }}</p>
+      {% endfor %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Post review <span aria-hidden="true">→</span></button>
+      <a class="btn btn-quiet" href="{{ url_for('orders.history') }}">Not now</a>
+    </div>
+  </form>
+
+  <aside class="review-tips">
+    <h3>What makes a useful review?</h3>
+    <ul>
+      <li>💬 Mention taste, portion size and packaging.</li>
+      <li>⏱️ Say how the delivery timing felt.</li>
+      <li>🌶️ Spice levels help the next person decide.</li>
+      <li>🙈 No personal details or rude stuff, please.</li>
+    </ul>
+    <div class="side-note-card">
+      <span>🧡</span>
+      <p>Reviews appear on the restaurant page instantly. This is a demo, so be kind to the imaginary chefs.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

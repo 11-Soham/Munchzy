@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#E23744">
+  <title>{% if page_title %}{{ page_title }} · Munchzy{% else %}Munchzy · Hungry? Let's fix that.{% endif %}</title>
+  <meta name="description" content="Munchzy is a food delivery demo app - order biryani, pizza, dosas and more from 25 Bengaluru kitchens.">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/nav.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/listing.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/restaurant.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/orders.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('munchzy-theme');
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{{ body_class|default('') }}">
+  {% set flash_messages = get_flashed_messages(with_categories=true) %}
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  {% include "partials/navbar.html" %}
+
+  <main id="main-content" class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/footer.html" %}
+
+  {% if not current_user or current_user.role == 'customer' %}
+    {% include "partials/cart_drawer.html" %}
+  {% endif %}
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+  <script id="flashData" type="application/json">{{ flash_messages|tojson }}</script>
+  <script>
+    window.MUNCHZY = {
+      loggedIn: {{ 'true' if current_user else 'false' }},
+      isCustomer: {{ 'true' if current_user and current_user.role == 'customer' else 'false' }},
+      cartCount: {{ cart_count|default(0) }},
+      loginUrl: "{{ url_for('auth.login') }}",
+      staticFallback: "{{ url_for('static', filename='images/fallback-food.svg') }}",
+      csrfToken: "{{ csrf_token() }}"
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

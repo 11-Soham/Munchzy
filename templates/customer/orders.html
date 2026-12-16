@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container page-head">
+  <div>
+    <span class="eyebrow">The receipts</span>
+    <h1>Your orders <span class="heading-emoji">🧾</span></h1>
+    <p>Every craving, every biryani, all in one place.</p>
+  </div>
+  <a class="see-all" href="{{ url_for('customer.restaurants') }}">Order something new →</a>
+</section>
+
+<div class="container">
+  <nav class="pill-tabs" aria-label="Filter orders">
+    <a class="pill-tab {{ 'is-active' if filter == 'all' }}" href="{{ url_for('orders.history', status='all') }}">All orders</a>
+    <a class="pill-tab {{ 'is-active' if filter == 'active' }}" href="{{ url_for('orders.history', status='active') }}">Active</a>
+    <a class="pill-tab {{ 'is-active' if filter == 'delivered' }}" href="{{ url_for('orders.history', status='delivered') }}">Delivered</a>
+    <a class="pill-tab {{ 'is-active' if filter == 'cancelled' }}" href="{{ url_for('orders.history', status='cancelled') }}">Cancelled</a>
+  </nav>
+
+  {% if orders %}
+    <div class="order-history-list">
+      {% for order in orders %}
+        <article class="order-history-card">
+          <div class="order-history-media">
+            <img src="{{ order.restaurant_image }}" alt=""
+                 onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+          </div>
+          <div class="order-history-body">
+            <div class="order-history-top">
+              <div>
+                <h2>{{ order.restaurant_name }}</h2>
+                <p>{{ order.created_at|friendly_time }} · {{ order.item_count }} item{{ 's' if order.item_count != 1 else '' }} · {{ order_code(order) }}</p>
+              </div>
+              <span class="status-badge status-{{ order.status }}">{{ order_status_label(order.status) }}</span>
+            </div>
+            <div class="order-history-meta">
+              <span>📍 {{ order.address_text }}</span>
+              <span>💳 {{ order.payment_method }}</span>
+              <strong>{{ order.grand_total|inr }}</strong>
+            </div>
+            <div class="order-history-actions">
+              {% if order.status in ('placed', 'accepted', 'preparing', 'out_for_delivery') %}
+                <a class="btn btn-primary small" href="{{ url_for('orders.track', order_id=order.id) }}">Track order</a>
+              {% elif order.status == 'delivered' %}
+                <a class="btn btn-quiet small" href="{{ url_for('orders.track', order_id=order.id) }}">Order details</a>
+              {% else %}
+                <a class="btn btn-quiet small" href="{{ url_for('orders.track', order_id=order.id) }}">View order</a>
+              {% endif %}
+
+              <form action="{{ url_for('orders.reorder', order_id=order.id) }}" method="post"
+                    onsubmit="return confirm('Add these items to your cart? This will replace your current cart if it has items from another restaurant.')">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-quiet small">🔁 Reorder</button>
+              </form>
+
+              <a class="btn btn-quiet small" href="{{ url_for('orders.invoice', order_id=order.id) }}">Invoice</a>
+
+              {% if order.can_review %}
+                <a class="btn btn-sun small" href="{{ url_for('orders.review', order_id=order.id) }}">⭐ Rate &amp; review</a>
+              {% endif %}
+
+              {% if order.can_cancel %}
+                <form action="{{ url_for('orders.cancel', order_id=order.id) }}" method="post"
+                      onsubmit="return confirm('Cancel this order? This only works before preparation starts.')">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <button type="submit" class="text-btn danger">Cancel</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-emoji bounce">🍽️</div>
+      <h2>
+        {% if filter == 'active' %}Nothing cooking right now
+        {% elif filter == 'delivered' %}No delivered orders yet
+        {% elif filter == 'cancelled' %}No cancelled orders — good!
+        {% else %}Your order history is empty{% endif %}
+      </h2>
+      <p>{% if filter == 'all' %}The first order is always the most exciting one. Let's go find it.{% else %}Try a different tab, or start a fresh craving.{% endif %}</p>
+      <a class="btn btn-primary" href="{{ url_for('customer.restaurants') }}">Explore restaurants</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

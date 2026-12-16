@@ -1,0 +1,141 @@
+{% extends "restaurant/base.html" %}
+
+{% block content %}
+<div class="owner-hello">
+  <div>
+    <span class="eyebrow">Namaste, {{ current_user.name.split()[0] }} 👋</span>
+    <h2>Here's how {{ restaurant.name }} is doing today.</h2>
+    <p>{{ now.strftime('%A, %d %B %Y') }} · {{ 'Kitchen is accepting orders' if restaurant.is_open else 'Kitchen is currently closed' }}</p>
+  </div>
+  <div class="owner-hello-actions">
+    <a class="btn btn-primary" href="{{ url_for('owner.add_dish') }}">+ Add a dish</a>
+    <a class="btn btn-quiet" href="{{ url_for('owner.orders') }}">View orders</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <article class="stat-card">
+    <span class="stat-icon">🧾</span>
+    <div><span class="stat-label">Today's orders</span><strong>{{ stats.today_orders }}</strong><small>{{ stats.active_orders }} active right now</small></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon">💰</span>
+    <div><span class="stat-label">Today's revenue</span><strong>{{ stats.today_revenue|inr }}</strong><small>All non-cancelled orders</small></div>
+  </article>
+  <article class="stat-card attention">
+    <span class="stat-icon">⏳</span>
+    <div><span class="stat-label">Pending orders</span><strong>{{ stats.pending_orders }}</strong><small>{{ 'Waiting for your response' if stats.pending_orders else 'All caught up!' }}</small></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon">⭐</span>
+    <div><span class="stat-label">Average rating</span><strong>{{ stats.avg_rating if stats.avg_rating is not none else '—' }}</strong><small>{{ stats.review_count }} written review{{ 's' if stats.review_count != 1 else '' }}</small></div>
+  </article>
+</div>
+
+<div class="owner-grid-2">
+  <section class="owner-panel">
+    <div class="owner-panel-head">
+      <div><h2>Recent orders</h2><span>Live from your kitchen</span></div>
+      <a class="text-btn" href="{{ url_for('owner.orders') }}">All orders →</a>
+    </div>
+    {% if recent_orders %}
+      <div class="mini-order-list">
+        {% for order in recent_orders %}
+          <article class="mini-order">
+            <div class="mini-order-top">
+              <div>
+                <strong>{{ order_code(order) }}</strong>
+                <span>{{ order.customer_name }} · {{ order.created_at|friendly_time }}</span>
+              </div>
+              <span class="status-badge status-{{ order.status }}">{{ order_status_label(order.status) }}</span>
+            </div>
+            <div class="mini-order-items">
+              {% for item in order['items'] %}
+                <span>{{ item.name }} <small>× {{ item.quantity }}</small></span>
+              {% endfor %}
+            </div>
+            <div class="mini-order-bottom">
+              <strong>{{ order.grand_total|inr }}</strong>
+              <div class="mini-order-actions">
+                {% for target, label in order.actions %}
+                  <form action="{{ url_for('owner.update_order_status', order_id=order.id) }}" method="post">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <input type="hidden" name="status" value="{{ target }}">
+                    <input type="hidden" name="next" value="{{ url_for('owner.dashboard') }}">
+                    <button type="submit" class="btn small {{ 'btn-danger' if target == 'cancelled' else 'btn-primary' }}">{{ label }}</button>
+                  </form>
+                {% endfor %}
+                {% if not order.actions and order.status == 'delivered' %}
+                  <span class="text-muted small-note">Completed</span>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="owner-empty"><span>🧾</span><p>No orders yet. Share your storefront and the first one will land soon.</p></div>
+    {% endif %}
+  </section>
+
+  <div class="owner-stack">
+    <section class="owner-panel">
+      <div class="owner-panel-head">
+        <div><h2>Top dishes</h2><span>By quantity sold</span></div>
+        <a class="text-btn" href="{{ url_for('owner.analytics') }}">Insights →</a>
+      </div>
+      {% if top_dishes %}
+        <ol class="top-dish-list">
+          {% for dish in top_dishes %}
+            <li>
+              <span class="rank">{{ loop.index }}</span>
+              <div><strong>{{ dish.name }}</strong><span>{{ dish.qty }} sold · {{ dish.revenue|inr }}</span></div>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <div class="owner-empty slim"><p>Add dishes to see your bestsellers here.</p></div>
+      {% endif %}
+    </section>
+
+    <section class="owner-panel">
+      <div class="owner-panel-head">
+        <div><h2>Latest reviews</h2><span>What customers are saying</span></div>
+        <a class="text-btn" href="{{ url_for('owner.reviews') }}">All reviews →</a>
+      </div>
+      {% if recent_reviews %}
+        <div class="mini-review-list">
+          {% for review in recent_reviews %}
+            <div class="mini-review">
+              <div><strong>{{ review.user_name }}</strong><span class="review-stars">{% for _ in range(review.rating) %}★{% endfor %}</span></div>
+              <p>{{ review.comment or 'No comment left.' }}</p>
+              <small>{{ review.created_at|friendly_time }}</small>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="owner-empty slim"><p>No reviews yet — they'll show up after delivered orders.</p></div>
+      {% endif %}
+    </section>
+
+    <section class="owner-panel quick-actions-panel">
+      <h2>Quick actions</h2>
+      <div class="quick-action-grid">
+        <a href="{{ url_for('owner.add_dish') }}"><span>🍽️</span> Add dish</a>
+        <a href="{{ url_for('owner.menu') }}"><span>⚙️</span> Manage menu</a>
+        <a href="{{ url_for('owner.profile') }}"><span>🏪</span> Edit profile</a>
+        <a href="{{ url_for('customer.restaurant_detail', restaurant_id=restaurant.id) }}" target="_blank" rel="noopener"><span>👀</span> Storefront</a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="owner-tip-banner">
+  <span class="owner-tip-emoji">💡</span>
+  <div>
+    <strong>Demo tip</strong>
+    <p>New customer orders auto-advance through the tracking stages until you accept or update them. Once you touch an order, you're in full control.</p>
+  </div>
+  <a class="btn btn-quiet small" href="{{ url_for('owner.orders') }}">Manage orders</a>
+</div>
+{% endblock %}

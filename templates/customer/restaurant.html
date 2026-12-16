@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="restaurant-banner">
+  <img src="{{ restaurant.image }}" alt="{{ restaurant.name }}"
+       onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+  <div class="banner-overlay"></div>
+  <div class="container banner-top">
+    <a class="back-link" href="{{ url_for('customer.restaurants') }}">← Back to restaurants</a>
+    {% if not current_user or current_user.role == 'customer' %}
+      <button type="button" class="favorite-hero {% if is_favorite %}is-fav{% endif %}" data-favorite="{{ restaurant.id }}"
+              aria-pressed="{{ 'true' if is_favorite else 'false' }}">
+        <span aria-hidden="true">{{ '♥' if is_favorite else '♡' }}</span>
+        <span data-fav-label>{{ 'Saved' if is_favorite else 'Save' }}</span>
+      </button>
+    {% endif %}
+  </div>
+</section>
+
+<div class="container">
+  <section class="restaurant-header-card">
+    <div class="restaurant-header-main">
+      <div class="restaurant-badges">
+        <span class="open-badge {{ 'open' if restaurant.is_open else 'closed' }}">
+          <span class="dot"></span>{{ 'Open now' if restaurant.is_open else 'Currently closed' }}
+        </span>
+        <span class="mini-tag">{{ '🌿 Pure veg' if restaurant.veg_type == 'veg' else ('🍗 Non-veg' if restaurant.veg_type == 'nonveg' else '🌿🍗 Veg & non-veg') }}</span>
+        {% if restaurant.offer %}<span class="mini-tag offer-text">🏷️ {{ restaurant.offer }}</span>{% endif %}
+      </div>
+      <h1>{{ restaurant.name }}</h1>
+      <p class="restaurant-cuisine-line">{{ restaurant.cuisines }}</p>
+      <p class="restaurant-address-line">📍 {{ restaurant.address }}</p>
+      <div class="restaurant-facts">
+        <div class="fact">
+          <strong>★ {{ '%.1f'|format(restaurant.rating) }}</strong>
+          <span>{{ '{:,}'.format(restaurant.rating_count) }} ratings</span>
+        </div>
+        <div class="fact">
+          <strong>{{ restaurant.delivery_time }} min</strong>
+          <span>delivery time</span>
+        </div>
+        <div class="fact">
+          <strong>{{ restaurant.price_for_two|inr }}</strong>
+          <span>for two</span>
+        </div>
+        <div class="fact">
+          <strong>{{ restaurant.opening_time|clock_time }} – {{ restaurant.closing_time|clock_time }}</strong>
+          <span>timings</span>
+        </div>
+      </div>
+    </div>
+    <div class="restaurant-header-aside">
+      <div class="rating-big">
+        <span class="rating-big-num">{{ '%.1f'|format(review_avg if review_avg is not none else restaurant.rating) }}</span>
+        <span class="stars" aria-label="Rating">★★★★★</span>
+        <span class="rating-sub">{{ review_count }} written review{{ 's' if review_count != 1 else '' }}</span>
+      </div>
+      <a class="btn btn-quiet small" href="#reviews">Read reviews</a>
+    </div>
+  </section>
+
+  {% if not restaurant.is_open %}
+    <div class="notice notice-warm">
+      <span>🌙</span>
+      <div><strong>{{ restaurant.name }} is closed right now.</strong> You can browse the menu, but ordering will reopen at {{ restaurant.opening_time|clock_time }}.</div>
+    </div>
+  {% endif %}
+
+  <div class="restaurant-layout">
+    <section class="menu-section" id="menu">
+      <div class="menu-heading">
+        <div>
+          <span class="eyebrow">What's cooking</span>
+          <h2>Menu <span class="menu-count">{{ menu_dish_count }} dishes</span></h2>
+        </div>
+        {% if not current_user or current_user.role == 'customer' %}
+          <a href="{{ url_for('orders.cart') }}" class="cart-teaser" data-cart-open>
+            🛒 <span>View cart</span>
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="menu-tools">
+        <div class="menu-search">
+          <span aria-hidden="true">🔎</span>
+          <input type="search" placeholder="Search inside the menu…" aria-label="Search this menu" data-menu-search>
+        </div>
+        <label class="veg-switch">
+          <input type="checkbox" data-veg-toggle>
+          <span class="veg-switch-track"><span class="veg-switch-thumb"></span></span>
+          <span class="veg-switch-label"><span class="veg-dot"></span> Veg only</span>
+        </label>
+      </div>
+
+      <nav class="menu-tabs" aria-label="Menu categories">
+        {% for section in sections %}
+          <a href="#menu-cat-{{ loop.index }}" class="menu-tab">{{ section.name }}</a>
+        {% endfor %}
+      </nav>
+
+      <div class="menu-sections" data-menu-sections>
+        {% for section in sections %}
+          <div class="menu-category" id="menu-cat-{{ loop.index }}" data-menu-section>
+            <div class="menu-category-head">
+              <h3>{{ section.name }}</h3>
+              <span>{{ section.dishes|length }} item{{ 's' if section.dishes|length != 1 else '' }}</span>
+            </div>
+            <div class="dish-list">
+              {% for dish in section.dishes %}
+                <article class="dish-card {% if not dish.is_available %}is-sold-out{% endif %}"
+                         data-dish-card data-is-veg="{{ dish.is_veg }}">
+                  <div class="dish-info">
+                    <div class="dish-topline">
+                      <span class="food-marker {{ 'veg' if dish.is_veg else 'nonveg' }}" title="{{ 'Vegetarian' if dish.is_veg else 'Non-vegetarian' }}">
+                        <span class="marker-dot"></span>
+                      </span>
+                      {% if dish.is_recommended %}<span class="mini-tag recommended">👍 Recommended</span>{% endif %}
+                      {% if not dish.is_available %}<span class="mini-tag sold">Sold out</span>{% endif %}
+                    </div>
+                    <h4>{{ dish.name }}</h4>
+                    <p class="dish-desc">{{ dish.description }}</p>
+                    <div class="dish-price-line">
+                      {% if dish.selling_type == 'both' %}
+                        <span>{{ dish.price_full|inr }}</span>
+                        <span class="price-divider">/</span>
+                        <span class="half-price">Half {{ dish.price_half|inr }}</span>
+                      {% elif dish.selling_type == 'half' %}
+                        <span>{{ dish.price_half|inr }}</span>
+                        <span class="half-price">Half portion</span>
+                      {% else %}
+                        <span>{{ dish.price_full|inr }}</span>
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <div class="dish-media">
+                    <img src="{{ dish.image }}" alt="{{ dish.name }}" loading="lazy"
+                         onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+                    <div class="dish-action"
+                         data-dish-action
+                         data-dish-id="{{ dish.id }}"
+                         data-selling="{{ dish.selling_type }}"
+                         data-portion="{{ 'Half' if dish.selling_type == 'half' else 'Full' }}"
+                         data-price-full="{{ dish.price_full or '' }}"
+                         data-price-half="{{ dish.price_half or '' }}">
+                      {% if dish.selling_type == 'both' %}
+                        <div class="portion-toggle" role="group" aria-label="Choose portion for {{ dish.name }}">
+                          <label><input type="radio" name="portion-{{ dish.id }}" value="Full" checked data-portion-radio> Full</label>
+                          <label><input type="radio" name="portion-{{ dish.id }}" value="Half" data-portion-radio> Half</label>
+                        </div>
+                      {% endif %}
+                      <div class="dish-action-row">
+                        <span class="action-price" data-current-price>
+                          {{ (dish.price_half if dish.selling_type == 'half' else dish.price_full)|inr }}
+                        </span>
+                        {% if current_user and current_user.role == 'owner' %}
+                          <span class="owner-order-note">Customer accounts only</span>
+                        {% elif dish.is_available %}
+                          <button type="button" class="add-btn" data-add-to-cart>Add <span aria-hidden="true">+</span></button>
+                          <div class="stepper" data-stepper hidden>
+                            <button type="button" data-step-down aria-label="Remove one">−</button>
+                            <span data-step-qty>1</span>
+                            <button type="button" data-step-up aria-label="Add one">+</button>
+                          </div>
+                        {% else %}
+                          <span class="sold-out-label">Sold out</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="menu-no-results" data-menu-empty hidden>
+        <div class="empty-emoji">🍽️</div>
+        <h3>No dishes match that</h3>
+        <p>Try a different search or switch the veg filter off.</p>
+      </div>
+    </section>
+
+    <aside class="restaurant-side">
+      <div class="side-card">
+        <h3>Good to know</h3>
+        <ul class="info-list">
+          <li><span>🕒</span><div><strong>Timings</strong><br>{{ restaurant.opening_time|clock_time }} – {{ restaurant.closing_time|clock_time }}, daily</div></li>
+          <li><span>🛵</span><div><strong>Delivery</strong><br>About {{ restaurant.delivery_time }} minutes</div></li>
+          <li><span>📍</span><div><strong>Kitchen</strong><br>{{ restaurant.address }}</div></li>
+          <li><span>💳</span><div><strong>Payments</strong><br>UPI, cards &amp; cash (simulated)</div></li>
+        </ul>
+        {% if restaurant.offer %}
+          <div class="side-offer">🏷️ {{ restaurant.offer }}</div>
+        {% endif %}
+      </div>
+
+      <div class="side-card side-help">
+        <span class="side-emoji">🙋‍♀️</span>
+        <h3>Something not right?</h3>
+        <p>This is a demo kitchen, so no one's actually cooking. But the tracking page is very real.</p>
+        <a class="link-arrow" href="#reviews">See what people say →</a>
+      </div>
+    </aside>
+  </div>
+
+  <section class="reviews-section" id="reviews">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Real talk</span>
+        <h2>What people are saying <span class="heading-emoji">💬</span></h2>
+      </div>
+      {% if current_user and current_user.role == 'customer' %}
+        <a class="see-all" href="{{ url_for('orders.history') }}">Rate an order →</a>
+      {% endif %}
+    </div>
+
+    <div class="reviews-layout">
+      <div class="review-summary-card">
+        <div class="review-score">{{ '%.1f'|format(review_avg if review_avg is not none else restaurant.rating) }}</div>
+        <div class="review-stars">★★★★★</div>
+        <p>{{ review_count }} written review{{ 's' if review_count != 1 else '' }}<br>and {{ '{:,}'.format(restaurant.rating_count) }} ratings on Munchzy</p>
+        <div class="rating-bars">
+          {% for star in [5, 4, 3, 2, 1] %}
+            {% set count = rating_breakdown.get(star, 0) %}
+            <div class="rating-bar-row">
+              <span>{{ star }} ★</span>
+              <div class="rating-bar"><span style="width: {{ (count * 100 / review_count) if review_count else 0 }}%"></span></div>
+              <span>{{ count }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="review-list">
+        {% if reviews %}
+          {% for review in reviews %}
+            <article class="review-card">
+              <div class="review-head">
+                <span class="review-avatar">{{ review.user_name|initials }}</span>
+                <div>
+                  <strong>{{ review.user_name }}</strong>
+                  <span class="review-date">{{ review.created_at|friendly_time }}</span>
+                </div>
+                <span class="review-rating">★ {{ review.rating }}</span>
+              </div>
+              <p>{{ review.comment or 'Rated this order without leaving a comment.' }}</p>
+            </article>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state slim">
+            <div class="empty-emoji">💭</div>
+            <h3>No written reviews yet</h3>
+            <p>Be the first to order and tell everyone how it went.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+
+<script id="initialCartData" type="application/json">{{ cart_payload|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/restaurant.js') }}" defer></script>
+{% endblock %}

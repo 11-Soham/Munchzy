@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Purple plates">
+  <defs>
+    <linearGradient id="d4bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3c2a63"/>
+      <stop offset="0.6" stop-color="#5b3f8c"/>
+      <stop offset="1" stop-color="#8a5bb5"/>
+    </linearGradient>
+    <radialGradient id="d4pasta" cx="42%" cy="34%" r="72%">
+      <stop offset="0" stop-color="#ffe6a8"/>
+      <stop offset="1" stop-color="#eeb955"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#d4bg)"/>
+  <circle cx="700" cy="90" r="140" fill="#ffe9c9" opacity="0.1"/>
+  <circle cx="90" cy="430" r="140" fill="#22163a" opacity="0.22"/>
+  <circle cx="400" cy="250" r="152" fill="#fdf6ec" opacity="0.96"/>
+  <circle cx="400" cy="250" r="128" fill="#efe2f3"/>
+  <circle cx="400" cy="250" r="106" fill="url(#d4pasta)"/>
+  <g stroke="#d99a2e" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.9">
+    <path d="M340 260c22-26 50-26 72 0s50 26 72 0"/>
+    <path d="M344 290c20-22 46-22 66 0s44 22 64 0"/>
+    <path d="M356 230c18-20 40-20 58 0s38 20 56 0"/>
+  </g>
+  <g fill="#b4402e">
+    <circle cx="380" cy="226" r="10"/><circle cx="446" cy="284" r="9"/><circle cx="350" cy="304" r="8"/>
+  </g>
+  <g fill="#4f9e4a">
+    <ellipse cx="430" cy="226" rx="16" ry="9" transform="rotate(-24 430 226)"/>
+    <ellipse cx="366" cy="282" rx="13" ry="7" transform="rotate(18 366 282)"/>
+  </g>
+  <g fill="#fff6e0" opacity="0.85">
+    <circle cx="408" cy="312" r="3"/><circle cx="336" cy="234" r="2.6"/><circle cx="462" cy="244" r="2.4"/><circle cx="392" cy="200" r="2.2"/>
+  </g>
+  <g stroke="#fdf6ec" stroke-width="9" stroke-linecap="round" opacity="0.9">
+    <path d="M228 178v140M218 178c-8 16-8 34 0 48M238 178c8 16 8 34 0 48"/>
+    <path d="M572 176c-14 2-22 20-22 42 0 18 8 30 22 32v66"/>
+  </g>
+  <g fill="#ffe9c9" opacity="0.5">
+    <circle cx="620" cy="350" r="4"/><circle cx="180" cy="160" r="3"/><circle cx="650" cy="180" r="2.6"/>
+  </g>
+  <text x="400" y="448" text-anchor="middle" font-family="'Baloo 2','Trebuchet MS',sans-serif" font-size="30" font-weight="700" fill="#fdf6ec">Purple plates</text>
+</svg>

@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero" id="discover">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow hero-eyebrow">🍕 Bengaluru's tastiest corner</span>
+      <h1>Hungry?<br><span class="scribble">Let's fix that.</span></h1>
+      <p class="hero-sub">Hot biryani, blistered pizza, crisp dosas and midnight waffles — delivered from {{ total_restaurants }} kitchens around you.</p>
+
+      <form class="hero-search" action="{{ url_for('customer.restaurants') }}" method="get" data-search-form autocomplete="off">
+        <label class="location-field">
+          <span class="field-label">Deliver to</span>
+          <span class="location-value">📍
+            <select name="area" aria-label="Choose delivery area">
+              <option value="All areas" {% if selected_area == 'All areas' %}selected{% endif %}>All areas</option>
+              {% for area in areas %}
+                <option value="{{ area }}" {% if selected_area == area %}selected{% endif %}>{{ area }}</option>
+              {% endfor %}
+            </select>
+          </span>
+        </label>
+        <label class="search-field">
+          <span class="field-label">What are you craving?</span>
+          <span class="search-input-wrap">
+            <input type="search" name="q" placeholder="Biryani, dosa, cafe…" aria-label="Search food" data-search-input>
+            <button type="submit" class="btn btn-primary hero-submit">Find food <span aria-hidden="true">→</span></button>
+          </span>
+          <div class="suggest-panel hero-suggest" data-suggest hidden></div>
+        </label>
+      </form>
+
+      <div class="popular-searches">
+        <span>Popular:</span>
+        <a href="{{ url_for('customer.restaurants', q='biryani') }}">Biryani</a>
+        <a href="{{ url_for('customer.restaurants', q='pizza') }}">Pizza</a>
+        <a href="{{ url_for('customer.restaurants', q='dosa') }}">Dosa</a>
+        <a href="{{ url_for('customer.restaurants', offers='1') }}">Offers</a>
+      </div>
+
+      <div class="hero-stats">
+        <div><strong>{{ total_restaurants }}</strong><span>kitchens</span></div>
+        <div><strong>{{ cuisine_count }}</strong><span>cuisines</span></div>
+        <div><strong>25<small>min</small></strong><span>avg. delivery</span></div>
+      </div>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-blob"></div>
+      <div class="hero-photo">
+        <img src="{{ hero_image }}" alt=""
+             onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/hero-bowl.svg') }}'">
+      </div>
+      <div class="floating-chip chip-rating">★ 4.6 <span>loved by locals</span></div>
+      <div class="floating-chip chip-delivery">🛵 <span>{{ top_rated[0].delivery_time if top_rated else 30 }} min</span> away</div>
+      <div class="floating-emoji emoji-one">🍕</div>
+      <div class="floating-emoji emoji-two">🥟</div>
+      <div class="floating-emoji emoji-three">🌶️</div>
+    </div>
+  </div>
+</section>
+
+<section class="category-rail-wrap" aria-label="Food categories">
+  <div class="category-rail">
+    {% for name, emoji, cuisine in categories %}
+      <a class="category-pill" href="{{ url_for('customer.restaurants', cuisine=cuisine) }}">
+        <span class="category-emoji category-{{ loop.index }}">{{ emoji }}</span>
+        <span>{{ name }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if not top_rated %}
+  <section class="container empty-section">
+    <div class="empty-state">
+      <div class="empty-emoji">🧐</div>
+      <h2>No kitchens in {{ selected_area }} yet</h2>
+      <p>Try another neighbourhood — or browse everything Bengaluru has to offer.</p>
+      <a class="btn btn-primary" href="{{ url_for('customer.home') }}">Show all areas</a>
+    </div>
+  </section>
+{% else %}
+  <section class="container section">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Local legends</span>
+        <h2>Top rated near you <span class="heading-emoji">⭐</span></h2>
+      </div>
+      <a class="see-all" href="{{ url_for('customer.restaurants', sort='rating', area=selected_area if selected_area != 'All areas' else '') }}">See all <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="restaurant-grid">
+      {% for restaurant in top_rated %}
+        {% include "partials/restaurant_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="container section section-warm">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">In a hurry?</span>
+        <h2>Fast delivery, zero hangry <span class="heading-emoji">🛵</span></h2>
+      </div>
+      <a class="see-all" href="{{ url_for('customer.restaurants', sort='delivery', area=selected_area if selected_area != 'All areas' else '') }}">See all <span aria-hidden="true">→</span></a>
+    </div>
+    {% if fast_delivery %}
+      <div class="restaurant-grid">
+        {% for restaurant in fast_delivery %}
+          {% include "partials/restaurant_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state slim"><p>No quick bites in this area right now. Try <a href="{{ url_for('customer.home') }}">all of Bengaluru</a>.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="container section">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">All green, all good</span>
+        <h2>Pure veg picks <span class="heading-emoji">🌿</span></h2>
+      </div>
+      <a class="see-all" href="{{ url_for('customer.restaurants', veg='1', area=selected_area if selected_area != 'All areas' else '') }}">See all <span aria-hidden="true">→</span></a>
+    </div>
+    {% if pure_veg %}
+      <div class="restaurant-grid">
+        {% for restaurant in pure_veg %}
+          {% include "partials/restaurant_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state slim"><p>No pure-veg kitchens here yet. <a href="{{ url_for('customer.restaurants', veg='1') }}">Browse all veg spots</a>.</p></div>
+    {% endif %}
+  </section>
+
+  {% if offers %}
+    <section class="offer-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Deals o'clock</span>
+            <h2>Offers for you <span class="heading-emoji">🎁</span></h2>
+          </div>
+          <a class="see-all" href="{{ url_for('customer.restaurants', offers='1') }}">See all <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="restaurant-grid">
+          {% for restaurant in offers %}
+            {% include "partials/restaurant_card.html" %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+{% endif %}
+
+<section class="container promo-split">
+  <div class="promo-banner">
+    <div>
+      <span class="eyebrow">New here?</span>
+      <h2>First Munchzy order?<br><span class="scribble">We've got you.</span></h2>
+      <p>Use <strong>WELCOME50</strong> for 50% off up to ₹100 on your first order. Then kick back and let the scooter do the work.</p>
+      {% if not current_user %}
+        <a class="btn btn-cream" href="{{ url_for('auth.signup_customer') }}">Create your account</a>
+      {% elif current_user.role == 'customer' %}
+        <a class="btn btn-cream" href="{{ url_for('customer.restaurants') }}">Find dinner</a>
+      {% else %}
+        <a class="btn btn-cream" href="{{ url_for('owner.dashboard') }}">Back to dashboard</a>
+      {% endif %}
+    </div>
+    <div class="promo-ticket" aria-hidden="true">
+      <span class="ticket-top">MUNCHZY COUPON</span>
+      <strong>WELCOME<br>50</strong>
+      <span class="ticket-note">50% off · up to ₹100</span>
+      <span class="ticket-dash"></span>
+      <span class="ticket-small">min order ₹199 · first order only</span>
+    </div>
+  </div>
+</section>
+
+<section class="container section how-it-works">
+  <div class="section-head center">
+    <div>
+      <span class="eyebrow">Simple as that</span>
+      <h2>Three taps to dinner <span class="heading-emoji">🍽️</span></h2>
+    </div>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <span class="step-num">01</span>
+      <span class="step-emoji">🔎</span>
+      <h3>Find your craving</h3>
+      <p>Search a dish, a cuisine or just see who's nearby. Filters do the heavy lifting.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-num">02</span>
+      <span class="step-emoji">🛒</span>
+      <h3>Build your bag</h3>
+      <p>Half or full portions, extra spice, no onions — add notes and make it yours.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-num">03</span>
+      <span class="step-emoji">🛵</span>
+      <h3>Track it live</h3>
+      <p>Watch your order move from the kitchen to your doorstep. Dinner, sorted.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

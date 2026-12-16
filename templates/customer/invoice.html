@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container invoice-wrap">
+  <div class="invoice-toolbar no-print">
+    <a class="btn btn-quiet" href="{{ url_for('orders.history') }}">← Back to orders</a>
+    <div>
+      <a class="btn btn-quiet" href="{{ url_for('orders.track', order_id=order.id) }}">Track order</a>
+      <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Print / save PDF</button>
+    </div>
+  </div>
+
+  <div class="invoice-card">
+    <div class="invoice-head">
+      <div class="invoice-brand">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="">
+        <div>
+          <strong>Munchzy<span class="brand-dot">.</span></strong>
+          <span>Food delivery demo · Bengaluru</span>
+        </div>
+      </div>
+      <div class="invoice-code">
+        <span>TAX INVOICE</span>
+        <strong>{{ order_code(order) }}</strong>
+        <small>{{ order.created_at|friendly_time }}</small>
+      </div>
+    </div>
+
+    <div class="invoice-parties">
+      <div>
+        <span class="invoice-label">Billed to</span>
+        <strong>{{ customer.name }}</strong>
+        <p>{{ order.address_text }}</p>
+        <p>{{ customer.mobile }} · {{ customer.email }}</p>
+      </div>
+      <div>
+        <span class="invoice-label">Sold by</span>
+        <strong>{{ order.restaurant_name }}</strong>
+        <p>{{ order.restaurant_address }}</p>
+        <p>{{ order.restaurant_area }}, Bengaluru</p>
+      </div>
+    </div>
+
+    <table class="invoice-table">
+      <thead>
+        <tr><th>Item</th><th>Portion</th><th class="num">Rate</th><th class="num">Qty</th><th class="num">Amount</th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.name }}{% if item.instructions %}<small class="invoice-note">“{{ item.instructions }}”</small>{% endif %}</td>
+            <td>{{ item.portion }}</td>
+            <td class="num">{{ item.unit_price|inr }}</td>
+            <td class="num">{{ item.quantity }}</td>
+            <td class="num">{{ (item.unit_price * item.quantity)|inr }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="invoice-summary">
+      <div class="invoice-payment">
+        <span class="invoice-label">Payment</span>
+        <strong>{{ order.payment_method }}</strong>
+        <span class="status-badge status-{{ order.status }}">{{ order_status_label(order.status) }}</span>
+        <p>{{ 'Paid' if order.payment_status == 'paid' else ('Pay on delivery' if order.payment_status == 'cod' else ('Refunded' if order.payment_status == 'refunded' else 'Pending')) }}</p>
+      </div>
+      <div class="bill-rows">
+        <div><span>Item total</span><span>{{ order.item_total|inr }}</span></div>
+        <div><span>Delivery fee</span><span>{{ order.delivery_fee|inr }}</span></div>
+        <div><span>GST (5%)</span><span>{{ order.gst|inr }}</span></div>
+        <div><span>Platform fee</span><span>{{ order.platform_fee|inr }}</span></div>
+        {% if order.discount %}<div class="discount-row"><span>Coupon discount{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %}</span><span>− {{ order.discount|inr }}</span></div>{% endif %}
+        <div class="bill-total"><span>Grand total</span><strong>{{ order.grand_total|inr }}</strong></div>
+      </div>
+    </div>
+
+    <p class="invoice-foot">Thank you for ordering on Munchzy. This invoice is from a portfolio demo — no real transaction took place. Prices include GST at 5%.</p>
+  </div>
+</section>
+{% endblock %}

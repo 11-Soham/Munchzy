@@ -1,0 +1,125 @@
+{% extends "restaurant/base.html" %}
+
+{% block content %}
+<div class="owner-page-head">
+  <div>
+    <span class="eyebrow">Your menu</span>
+    <h2>{{ dishes|length }} dishes across {{ categories|length }} categories</h2>
+    <p>Prices, portions and stock — all in your hands.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('owner.add_dish') }}">+ Add a dish</a>
+</div>
+
+<div class="menu-stats">
+  <span><strong>{{ dishes|length }}</strong> total dishes</span>
+  <span><strong>{{ dishes|selectattr('is_available')|list|length }}</strong> available</span>
+  <span><strong>{{ dishes|rejectattr('is_available')|list|length }}</strong> out of stock</span>
+  <span><strong>{{ dishes|selectattr('is_veg')|list|length }}</strong> veg</span>
+</div>
+
+<section class="owner-panel category-panel">
+  <div class="owner-panel-head">
+    <div><h2>Menu categories</h2><span>Rename a category and its dishes follow automatically.</span></div>
+    <form action="{{ url_for('owner.add_category') }}" method="post" class="inline-add-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="text" name="name" placeholder="New category" maxlength="40" required>
+      <button type="submit" class="btn btn-quiet small">+ Add</button>
+    </form>
+  </div>
+  <div class="category-chips">
+    {% for category in categories %}
+      <details class="category-chip">
+        <summary>
+          <span>{{ category.name }}</span>
+          <small>{{ dish_counts.get(category.name, 0) }}</small>
+          <span class="chip-edit">✏️</span>
+        </summary>
+        <form action="{{ url_for('owner.rename_category', category_id=category.id) }}" method="post" class="category-rename-form">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="text" name="name" value="{{ category.name }}" maxlength="40" required>
+          <button type="submit" class="btn btn-primary small">Rename</button>
+        </form>
+      </details>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="owner-panel">
+  <div class="owner-panel-head">
+    <div><h2>All dishes</h2><span>Edit prices inline or open a dish for the full form.</span></div>
+  </div>
+
+  {% if dishes %}
+    <div class="table-scroll">
+      <table class="owner-table menu-table">
+        <thead>
+          <tr>
+            <th>Dish</th>
+            <th>Category</th>
+            <th>Price &amp; portions</th>
+            <th>Stock</th>
+            <th class="right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dish in dishes %}
+            <tr class="{{ 'row-muted' if not dish.is_available }}">
+              <td>
+                <div class="table-dish">
+                  <img src="{{ dish.image }}" alt="" loading="lazy"
+                       onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+                  <div>
+                    <strong>{{ dish.name }}</strong>
+                    <span class="food-marker {{ 'veg' if dish.is_veg else 'nonveg' }}"><span class="marker-dot"></span></span>
+                    <small>{{ dish.description[:70] }}{% if dish.description|length > 70 %}…{% endif %}</small>
+                  </div>
+                </div>
+              </td>
+              <td><span class="mini-tag">{{ dish.category }}</span></td>
+              <td>
+                <form action="{{ url_for('owner.update_price', dish_id=dish.id) }}" method="post" class="price-edit-form">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  {% if dish.selling_type in ('full', 'both') %}
+                    <label><span>Full</span><input type="number" name="price_full" value="{{ dish.price_full }}" min="1" step="1" required></label>
+                  {% endif %}
+                  {% if dish.selling_type in ('half', 'both') %}
+                    <label><span>Half</span><input type="number" name="price_half" value="{{ dish.price_half }}" min="1" step="1" required></label>
+                  {% endif %}
+                  <button type="submit" class="text-btn">Save</button>
+                </form>
+                <span class="selling-label">{{ 'Half + Full' if dish.selling_type == 'both' else ('Half only' if dish.selling_type == 'half' else 'Full only') }}</span>
+              </td>
+              <td>
+                <form action="{{ url_for('owner.toggle_stock', dish_id=dish.id) }}" method="post">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <button type="submit" class="stock-toggle {{ 'is-on' if dish.is_available }}" title="Toggle stock">
+                    <span></span>
+                  </button>
+                  <small class="stock-label">{{ 'Available' if dish.is_available else 'Out of stock' }}</small>
+                </form>
+              </td>
+              <td class="right">
+                <div class="table-actions">
+                  <a class="btn btn-quiet small" href="{{ url_for('owner.edit_dish', dish_id=dish.id) }}">Edit</a>
+                  <form action="{{ url_for('owner.delete_dish', dish_id=dish.id) }}" method="post"
+                        onsubmit="return confirm('Delete {{ dish.name|e }} from your menu?')">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <button type="submit" class="text-btn danger">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="owner-empty">
+      <span>🍽️</span>
+      <h3>Your menu is a blank plate</h3>
+      <p>Add your first dish and it will appear on your storefront immediately.</p>
+      <a class="btn btn-primary" href="{{ url_for('owner.add_dish') }}">+ Add your first dish</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

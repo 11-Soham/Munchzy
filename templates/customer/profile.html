@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="profile-hero">
+  <div class="container profile-hero-inner">
+    <div class="profile-avatar">{{ current_user.name|initials }}</div>
+    <div class="profile-hero-copy">
+      <span class="eyebrow">Your Munchzy corner</span>
+      <h1>{{ current_user.name }}</h1>
+      <p>{{ current_user.email }} · {{ current_user.mobile }}</p>
+    </div>
+    <div class="profile-stats">
+      <a href="{{ url_for('orders.history') }}"><strong>{{ order_count }}</strong><span>orders</span></a>
+      <a href="{{ url_for('customer.favorites') }}"><strong>{{ favorite_count }}</strong><span>favourites</span></a>
+      <div><strong>{{ addresses|length }}</strong><span>addresses</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="container profile-layout">
+  <section class="profile-column">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Account details</h2>
+        <span>Used for order updates</span>
+      </div>
+      <form action="{{ url_for('customer.update_profile') }}" method="post" class="form-grid">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label class="field span-2">
+          <span>Full name</span>
+          <input type="text" name="name" value="{{ current_user.name }}" required minlength="2">
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" name="email" value="{{ current_user.email }}" required>
+        </label>
+        <label class="field">
+          <span>Mobile</span>
+          <input type="tel" name="mobile" value="{{ current_user.mobile }}" pattern="[6-9][0-9]{9}" maxlength="10" required>
+        </label>
+        <div class="form-actions span-2">
+          <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Password</h2>
+        <span>Keep it strong, like your chai</span>
+      </div>
+      <form action="{{ url_for('customer.update_password') }}" method="post" class="form-grid">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label class="field span-2">
+          <span>Current password</span>
+          <input type="password" name="current_password" autocomplete="current-password" required>
+        </label>
+        <label class="field">
+          <span>New password</span>
+          <input type="password" name="new_password" minlength="6" autocomplete="new-password" required>
+        </label>
+        <label class="field">
+          <span>Confirm new password</span>
+          <input type="password" name="confirm_password" minlength="6" autocomplete="new-password" required>
+        </label>
+        <div class="form-actions span-2">
+          <button type="submit" class="btn btn-quiet">Change password</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="side-note-card">
+      <span>🧡</span>
+      <p><strong>Hungry again?</strong><br><a href="{{ url_for('customer.favorites') }}">Your favourite kitchens</a> are only a tap away.</p>
+    </div>
+  </section>
+
+  <section class="profile-column">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Delivery addresses</h2>
+        <span>{{ addresses|length }} saved</span>
+      </div>
+
+      <div class="address-list">
+        {% for address in addresses %}
+          <article class="saved-address {{ 'is-default' if address.is_default }}">
+            <div class="saved-address-head">
+              <span class="address-label">{{ address.label }}</span>
+              {% if address.is_default %}<span class="mini-tag">Default</span>{% endif %}
+            </div>
+            <p>{{ address.house }}, {{ address.street }}</p>
+            <p>{{ address.area }}, {{ address.city }} – {{ address.pincode }}</p>
+            <div class="saved-address-actions">
+              <details class="edit-address-details">
+                <summary class="text-btn">Edit</summary>
+                <form action="{{ url_for('customer.update_address', address_id=address.id) }}" method="post" class="form-grid compact-form">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <label class="field">
+                    <span>Label</span>
+                    <select name="label">
+                      {% for option in ['Home', 'Work', 'Other'] %}
+                        <option {% if address.label == option %}selected{% endif %}>{{ option }}</option>
+                      {% endfor %}
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>House / flat</span>
+                    <input type="text" name="house" value="{{ address.house }}" required>
+                  </label>
+                  <label class="field span-2">
+                    <span>Street</span>
+                    <input type="text" name="street" value="{{ address.street }}" required>
+                  </label>
+                  <label class="field">
+                    <span>Area</span>
+                    <select name="area" required>
+                      {% for area in areas %}
+                        <option {% if address.area == area %}selected{% endif %}>{{ area }}</option>
+                      {% endfor %}
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>City</span>
+                    <input type="text" name="city" value="{{ address.city }}" required>
+                  </label>
+                  <label class="field">
+                    <span>Pincode</span>
+                    <input type="text" name="pincode" value="{{ address.pincode }}" pattern="\d{6}" maxlength="6" required>
+                  </label>
+                  <label class="checkline">
+                    <input type="checkbox" name="is_default" value="1" {% if address.is_default %}checked disabled{% endif %}> Default address
+                  </label>
+                  <div class="form-actions span-2">
+                    <button type="submit" class="btn btn-primary small">Save address</button>
+                  </div>
+                </form>
+              </details>
+
+              {% if not address.is_default %}
+                <form action="{{ url_for('customer.default_address', address_id=address.id) }}" method="post">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <button type="submit" class="text-btn">Make default</button>
+                </form>
+              {% endif %}
+
+              <form action="{{ url_for('customer.delete_address', address_id=address.id) }}" method="post"
+                    onsubmit="return confirm('Remove this address?')">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button type="submit" class="text-btn danger">Delete</button>
+              </form>
+            </div>
+          </article>
+        {% else %}
+          <div class="empty-state slim"><p>No addresses yet. Add your first one below.</p></div>
+        {% endfor %}
+      </div>
+
+      <details class="add-address-details" {% if not addresses %}open{% endif %}>
+        <summary class="btn btn-primary small">+ Add a new address</summary>
+        <form action="{{ url_for('customer.add_address') }}" method="post" class="form-grid compact-form">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label class="field">
+            <span>Label</span>
+            <select name="label"><option>Home</option><option>Work</option><option>Other</option></select>
+          </label>
+          <label class="field">
+            <span>House / flat</span>
+            <input type="text" name="house" placeholder="Flat 402" required>
+          </label>
+          <label class="field span-2">
+            <span>Street</span>
+            <input type="text" name="street" placeholder="80 Feet Road" required>
+          </label>
+          <label class="field">
+            <span>Area</span>
+            <select name="area" required>
+              <option value="">Choose area</option>
+              {% for area in areas %}<option>{{ area }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="field">
+            <span>City</span>
+            <input type="text" name="city" value="Bengaluru" required>
+          </label>
+          <label class="field">
+            <span>Pincode</span>
+            <input type="text" name="pincode" pattern="\d{6}" maxlength="6" placeholder="560034" required>
+          </label>
+          <label class="checkline">
+            <input type="checkbox" name="is_default" value="1"> Make default
+          </label>
+          <div class="form-actions span-2">
+            <button type="submit" class="btn btn-primary small">Save address</button>
+          </div>
+        </form>
+      </details>
+    </div>
+  </section>
+</div>
+{% endblock %}

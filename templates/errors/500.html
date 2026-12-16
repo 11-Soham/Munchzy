@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container error-page">
+  <div class="error-art" aria-hidden="true">
+    <span class="error-code">500</span>
+    <span class="error-plate">🔥</span>
+  </div>
+  <span class="eyebrow">Kitchen mishap</span>
+  <h1>Something burnt in the kitchen.</h1>
+  <p>{{ message or "Something went wrong on our side. Please try again in a moment." }}</p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{{ url_for('customer.home') }}">Back to home</a>
+    <a class="btn btn-quiet" href="{{ url_for('customer.restaurants') }}">Find food</a>
+  </div>
+  <p class="muted-small">If you're running Munchzy locally, check the terminal for the full traceback.</p>
+</section>
+{% endblock %}

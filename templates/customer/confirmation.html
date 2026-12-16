@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="confirmation-wrap">
+  <div class="confetti" aria-hidden="true">
+    <span>🎉</span><span>🍕</span><span>✨</span><span>🥳</span><span>🍛</span><span>✨</span><span>🛵</span><span>🎊</span>
+  </div>
+  <div class="container">
+    <div class="confirmation-card">
+      <div class="success-orb">✅</div>
+      <span class="eyebrow">Order confirmed</span>
+      <h1>Your food is happening!</h1>
+      <p class="confirmation-sub">
+        {{ order.restaurant_name }} has your order. We'll keep you posted while it moves from the kitchen to your door.
+      </p>
+
+      <div class="order-code-box">
+        <span>Order ID</span>
+        <strong>{{ order_code(order) }}</strong>
+      </div>
+
+      <div class="confirmation-eta">
+        <div class="eta-scooter" aria-hidden="true">🛵</div>
+        <div>
+          <strong>Arriving in about {{ order.delivery_time }} minutes</strong>
+          <span>{{ order.delivery_partner }} · {{ order.delivery_partner_phone }}</span>
+        </div>
+      </div>
+
+      <div class="confirmation-actions">
+        <a class="btn btn-primary" href="{{ url_for('orders.track', order_id=order.id) }}">Track my order <span aria-hidden="true">→</span></a>
+        <a class="btn btn-quiet" href="{{ url_for('customer.home') }}">Back to home</a>
+      </div>
+
+      <div class="receipt-card">
+        <div class="receipt-head">
+          <div>
+            <span class="eyebrow">Delivering to</span>
+            <p>{{ order.address_text }}</p>
+          </div>
+          <span class="receipt-pay">{{ order.payment_method }}<br><small>{{ 'Paid' if order.payment_status == 'paid' else ('Pay on delivery' if order.payment_status == 'cod' else 'Pending') }}</small></span>
+        </div>
+        <ul class="receipt-items">
+          {% for item in items %}
+            <li>
+              <span>{{ item.name }} <small>{{ item.portion }} × {{ item.quantity }}</small></span>
+              <span>{{ (item.unit_price * item.quantity)|inr }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+        <div class="receipt-total">
+          <span>Total paid</span>
+          <strong>{{ order.grand_total|inr }}</strong>
+        </div>
+      </div>
+
+      <p class="confirmation-note">One cart, one kitchen&nbsp;— your order is with {{ order.restaurant_name }} only. The tracking page updates automatically.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

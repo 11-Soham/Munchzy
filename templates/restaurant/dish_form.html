@@ -1,0 +1,129 @@
+{% extends "restaurant/base.html" %}
+
+{% block content %}
+<div class="owner-page-head">
+  <div>
+    <a class="text-btn back-inline" href="{{ url_for('owner.menu') }}">← Back to menu</a>
+    <h2>{{ 'Edit dish' if dish else 'Add a new dish' }}</h2>
+    <p>{{ 'Update the details, prices or availability.' if dish else 'A good description sells the dish. Give it some personality.' }}</p>
+  </div>
+</div>
+
+<div class="dish-form-layout">
+  <form action="{{ url_for('owner.edit_dish', dish_id=dish.id) if dish else url_for('owner.add_dish') }}"
+        method="post" enctype="multipart/form-data" class="owner-panel dish-form" data-dish-form>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <div class="form-grid">
+      <label class="field span-2">
+        <span>Dish name</span>
+        <input type="text" name="name" value="{{ values.get('name', '') }}" placeholder="Hyderabadi Chicken Dum Biryani" maxlength="80" required>
+      </label>
+      <label class="field span-2">
+        <span>Description</span>
+        <textarea name="description" rows="3" maxlength="300" placeholder="What's in it? Why is it good?">{{ values.get('description', '') }}</textarea>
+      </label>
+      <label class="field">
+        <span>Category</span>
+        <select name="category" required>
+          {% for category in categories %}
+            <option value="{{ category.name }}" {% if values.get('category') == category.name %}selected{% endif %}>{{ category.name }}</option>
+          {% endfor %}
+        </select>
+        <small>Manage categories from the <a href="{{ url_for('owner.menu') }}">menu page</a>.</small>
+      </label>
+      <div class="field">
+        <span>Food type</span>
+        <div class="radio-row">
+          <label class="radio-pill"><input type="radio" name="is_veg" value="1" {% if values.get('is_veg') %}checked{% endif %}><span><span class="food-marker veg"><span class="marker-dot"></span></span> Veg</span></label>
+          <label class="radio-pill"><input type="radio" name="is_veg" value="0" {% if not values.get('is_veg') %}checked{% endif %}><span><span class="food-marker nonveg"><span class="marker-dot"></span></span> Non-veg</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section-label"><span>₹</span> Selling type &amp; prices</div>
+    <div class="selling-options">
+      <label class="selling-option">
+        <input type="radio" name="selling_type" value="full" {% if values.get('selling_type', 'full') == 'full' %}checked{% endif %}>
+        <span><strong>Full only</strong><small>One size, one price</small></span>
+      </label>
+      <label class="selling-option">
+        <input type="radio" name="selling_type" value="half" {% if values.get('selling_type') == 'half' %}checked{% endif %}>
+        <span><strong>Half only</strong><small>A smaller portion</small></span>
+      </label>
+      <label class="selling-option">
+        <input type="radio" name="selling_type" value="both" {% if values.get('selling_type') == 'both' %}checked{% endif %}>
+        <span><strong>Half + Full</strong><small>Let customers choose</small></span>
+      </label>
+    </div>
+
+    <div class="form-grid price-fields">
+      <label class="field" data-price-full>
+        <span>Full price (₹)</span>
+        <input type="number" name="price_full" value="{{ values.get('price_full') or '' }}" min="1" step="1" placeholder="349">
+      </label>
+      <label class="field" data-price-half>
+        <span>Half price (₹)</span>
+        <input type="number" name="price_half" value="{{ values.get('price_half') or '' }}" min="1" step="1" placeholder="219">
+      </label>
+    </div>
+
+    <div class="form-section-label"><span>🖼️</span> Dish image</div>
+    <div class="dish-image-editor">
+      <div class="dish-image-preview">
+        <img src="{{ dish.image if dish else url_for('static', filename='images/fallback-food.svg') }}" alt=""
+             data-image-preview
+             onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+      </div>
+      <div class="dish-image-fields">
+        <label class="field">
+          <span>Image URL</span>
+          <input type="url" name="image_url" value="{{ values.get('image_url', '') }}" placeholder="https://images.unsplash.com/..." data-image-url>
+          <small>Leave blank to keep the current image or use a tasty default.</small>
+        </label>
+        <label class="field">
+          <span>Or upload an image</span>
+          <input type="file" name="image_file" accept="image/*">
+        </label>
+      </div>
+    </div>
+
+    <div class="form-section-label"><span>⚙️</span> Visibility</div>
+    <div class="form-grid">
+      <label class="switch-line">
+        <input type="hidden" name="is_available" value="0">
+        <input type="checkbox" name="is_available" value="1" {% if values.get('is_available') %}checked{% endif %}>
+        <span class="switch-track"><span></span></span>
+        <span><strong>Available</strong><small>Customers can add this dish</small></span>
+      </label>
+      <label class="switch-line">
+        <input type="hidden" name="is_recommended" value="0">
+        <input type="checkbox" name="is_recommended" value="1" {% if values.get('is_recommended') %}checked{% endif %}>
+        <span class="switch-track"><span></span></span>
+        <span><strong>Recommended</strong><small>Show a little thumbs-up badge</small></span>
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ 'Save changes' if dish else 'Add to menu' }}</button>
+      <a class="btn btn-quiet" href="{{ url_for('owner.menu') }}">Cancel</a>
+    </div>
+  </form>
+
+  <aside class="dish-form-aside">
+    <div class="owner-panel">
+      <h3>💡 Menu tips</h3>
+      <ul class="tip-list">
+        <li>Name the dish the way customers search for it — “Chicken Dum Biryani”, not “Special Bowl 1”.</li>
+        <li>Half + Full works best for biryanis, curries, noodles and rice.</li>
+        <li>Keep descriptions short: ingredients, spice level, what comes with it.</li>
+        <li>Mark an item out of stock instead of deleting it — it keeps your order history intact.</li>
+      </ul>
+    </div>
+    <div class="owner-panel">
+      <h3>🖼️ Image fallback</h3>
+      <p class="muted-small">If you leave the image blank, Munchzy picks a relevant Unsplash food photo based on the dish name. If the network is down, the app shows a local illustration automatically.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

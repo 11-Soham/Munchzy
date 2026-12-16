@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#1E2B23">
+  <title>{{ page_title }} · Munchzy Partner</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/owner.css') }}">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('munchzy-theme');
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="owner-body">
+  {% set flash_messages = get_flashed_messages(with_categories=true) %}
+
+  <div class="owner-shell">
+    <aside class="owner-sidebar" id="ownerSidebar">
+      <div class="owner-sidebar-head">
+        <a class="brand owner-brand" href="{{ url_for('owner.dashboard') }}">
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" class="brand-mark">
+          <span class="brand-word">Munchzy<span class="brand-dot">.</span></span>
+        </a>
+        <span class="partner-tag">PARTNER</span>
+      </div>
+
+      <div class="owner-restaurant-chip">
+        <img src="{{ restaurant.image }}" alt=""
+             onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+        <div>
+          <strong>{{ restaurant.name }}</strong>
+          <span class="{{ 'text-green' if restaurant.is_open else 'text-muted' }}">{{ '● Open now' if restaurant.is_open else '● Closed' }}</span>
+        </div>
+      </div>
+
+      <nav class="owner-nav" aria-label="Partner navigation">
+        <a href="{{ url_for('owner.dashboard') }}" class="{{ 'is-active' if nav_active == 'dashboard' }}">
+          <span class="owner-nav-icon">📊</span> Overview
+        </a>
+        <a href="{{ url_for('owner.orders') }}" class="{{ 'is-active' if nav_active == 'orders' }}">
+          <span class="owner-nav-icon">🧾</span> Orders
+          {% if owner_pending_count %}<span class="owner-nav-badge">{{ owner_pending_count }}</span>{% endif %}
+        </a>
+        <a href="{{ url_for('owner.menu') }}" class="{{ 'is-active' if nav_active == 'menu' }}">
+          <span class="owner-nav-icon">🍽️</span> Menu
+        </a>
+        <a href="{{ url_for('owner.reviews') }}" class="{{ 'is-active' if nav_active == 'reviews' }}">
+          <span class="owner-nav-icon">⭐</span> Reviews
+        </a>
+        <a href="{{ url_for('owner.analytics') }}" class="{{ 'is-active' if nav_active == 'analytics' }}">
+          <span class="owner-nav-icon">📈</span> Insights
+        </a>
+        <a href="{{ url_for('owner.profile') }}" class="{{ 'is-active' if nav_active == 'profile' }}">
+          <span class="owner-nav-icon">🏪</span> Restaurant profile
+        </a>
+      </nav>
+
+      <div class="owner-sidebar-foot">
+        <a href="{{ url_for('customer.restaurant_detail', restaurant_id=restaurant.id) }}" target="_blank" rel="noopener">
+          👀 View storefront ↗
+        </a>
+        <a href="{{ url_for('customer.home') }}">🏠 Munchzy home</a>
+        <form action="{{ url_for('auth.logout') }}" method="post">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button type="submit">↩ Log out</button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="owner-main">
+      <header class="owner-topbar">
+        <div class="owner-topbar-left">
+          <button type="button" class="icon-btn owner-menu-toggle" data-owner-menu-toggle aria-label="Open partner menu" aria-expanded="false">☰</button>
+          <div>
+            <span class="owner-breadcrumb">Munchzy Partner / {{ page_title }}</span>
+            <h1>{{ page_title }}</h1>
+          </div>
+        </div>
+        <div class="owner-topbar-actions">
+          <form action="{{ url_for('owner.toggle_open') }}" method="post" class="open-toggle-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <span class="open-toggle-label">{{ 'Open' if restaurant.is_open else 'Closed' }}</span>
+            <button type="submit" class="toggle-switch {{ 'is-on' if restaurant.is_open }}" aria-label="Toggle restaurant open status">
+              <span></span>
+            </button>
+          </form>
+          <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Toggle dark mode">🌙</button>
+          <div class="owner-account">
+            <span class="avatar">{{ current_user.name|initials }}</span>
+            <div><strong>{{ current_user.name }}</strong><span>Owner</span></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="owner-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div class="owner-sidebar-scrim" data-owner-menu-close hidden></div>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <script id="flashData" type="application/json">{{ flash_messages|tojson }}</script>
+  <script>
+    window.MUNCHZY = {
+      csrfToken: "{{ csrf_token() }}",
+      staticFallback: "{{ url_for('static', filename='images/fallback-food.svg') }}"
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

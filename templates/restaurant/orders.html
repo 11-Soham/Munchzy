@@ -1,0 +1,92 @@
+{% extends "restaurant/base.html" %}
+
+{% block content %}
+<div class="owner-page-head">
+  <div>
+    <span class="eyebrow">Order queue</span>
+    <h2>{{ counts.active }} active order{{ 's' if counts.active != 1 else '' }}</h2>
+    <p>Accept, cook and hand off. Customers see every change live.</p>
+  </div>
+</div>
+
+<nav class="owner-tabs" aria-label="Filter orders">
+  <a class="{{ 'is-active' if filter == 'active' }}" href="{{ url_for('owner.orders', status='active') }}">Active <span>{{ counts.active }}</span></a>
+  <a class="{{ 'is-active' if filter == 'delivered' }}" href="{{ url_for('owner.orders', status='delivered') }}">Delivered <span>{{ counts.delivered }}</span></a>
+  <a class="{{ 'is-active' if filter == 'cancelled' }}" href="{{ url_for('owner.orders', status='cancelled') }}">Cancelled <span>{{ counts.cancelled }}</span></a>
+  <a class="{{ 'is-active' if filter == 'all' }}" href="{{ url_for('owner.orders', status='all') }}">All orders</a>
+</nav>
+
+{% if orders %}
+  <div class="owner-order-list">
+    {% for order in orders %}
+      <article class="owner-order-card">
+        <div class="owner-order-head">
+          <div class="owner-order-id">
+            <span class="status-dot status-dot-{{ order.status }}"></span>
+            <div>
+              <strong>{{ order_code(order) }}</strong>
+              <span>{{ order.created_at|friendly_time }} · {{ order.payment_method }}</span>
+            </div>
+          </div>
+          <span class="status-badge status-{{ order.status }}">{{ order_status_label(order.status) }}</span>
+        </div>
+
+        <div class="owner-order-body">
+          <div class="owner-order-customer">
+            <span class="order-customer-avatar">{{ order.customer_name|initials }}</span>
+            <div>
+              <strong>{{ order.customer_name }}</strong>
+              <a href="tel:{{ order.customer_mobile }}">📞 {{ order.customer_mobile }}</a>
+            </div>
+          </div>
+          <div class="owner-order-address">
+            <span class="eyebrow">Deliver to</span>
+            <p>{{ order.address_text }}</p>
+          </div>
+          <div class="owner-order-total">
+            <span class="eyebrow">Order total</span>
+            <strong>{{ order.grand_total|inr }}</strong>
+            <small>{{ 'Paid online' if order.payment_status == 'paid' else ('Cash on delivery' if order.payment_status == 'cod' else order.payment_status|title) }}</small>
+          </div>
+        </div>
+
+        <ul class="owner-order-items">
+          {% for item in order['items'] %}
+            <li>
+              <span class="item-qty">{{ item.quantity }}×</span>
+              <span class="item-name">{{ item.name }} <small>{{ item.portion }}</small>{% if item.instructions %}<em>“{{ item.instructions }}”</em>{% endif %}</span>
+              <span class="item-price">{{ (item.unit_price * item.quantity)|inr }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+
+        {% if order.actions or order.status == 'delivered' %}
+          <div class="owner-order-actions">
+            {% if order.actions %}
+              <span class="action-hint">Next step:</span>
+              {% for target, label in order.actions %}
+                <form action="{{ url_for('owner.update_order_status', order_id=order.id) }}" method="post"
+                      {% if target == 'cancelled' %}onsubmit="return confirm('Reject this order? The customer will see it as cancelled.')"{% endif %}>
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <input type="hidden" name="status" value="{{ target }}">
+                  <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                  <button type="submit" class="btn {{ 'btn-danger' if target == 'cancelled' else 'btn-primary' }}">{{ label }}</button>
+                </form>
+              {% endfor %}
+            {% else %}
+              <span class="action-hint">✅ {{ 'Delivered' if order.status == 'delivered' else 'Cancelled' }} — no action needed.</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="owner-empty big">
+    <span>{{ '🍳' if filter == 'active' else '🗂️' }}</span>
+    <h3>{{ 'No active orders right now' if filter == 'active' else 'Nothing in this list' }}</h3>
+    <p>{{ "When a customer orders, it'll show up here with a little chime (well, a badge)." if filter == 'active' else 'Try another filter or check back after the next order.' }}</p>
+    <a class="btn btn-quiet" href="{{ url_for('owner.dashboard') }}">Back to overview</a>
+  </div>
+{% endif %}
+{% endblock %}

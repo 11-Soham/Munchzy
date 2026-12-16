@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container page-head checkout-head">
+  <div>
+    <span class="eyebrow">Last stop before food</span>
+    <h1>Checkout <span class="heading-emoji">🧾</span></h1>
+    <p>Pick an address, pick a payment, then we'll get cooking.</p>
+  </div>
+  <a class="see-all" href="{{ url_for('orders.cart') }}">← Back to cart</a>
+</section>
+
+<div class="container checkout-layout">
+  <form action="{{ url_for('orders.place_order') }}" method="post" class="checkout-form" id="checkoutForm">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <section class="checkout-card">
+      <div class="checkout-card-head">
+        <div class="step-badge">1</div>
+        <div>
+          <h2>Delivery address</h2>
+          <p>Where should the scooter stop?</p>
+        </div>
+        <a class="text-btn" href="#add-address">+ Add new</a>
+      </div>
+
+      {% if addresses %}
+        <div class="address-options">
+          {% for address in addresses %}
+            <label class="address-option">
+              <input type="radio" name="address_id" value="{{ address.id }}"
+                     {% if address.is_default or loop.first %}checked{% endif %} required>
+              <span class="address-radio"></span>
+              <span class="address-body">
+                <span class="address-top">
+                  <strong>{{ address.label }}</strong>
+                  {% if address.is_default %}<span class="mini-tag">Default</span>{% endif %}
+                </span>
+                <span>{{ address.house }}, {{ address.street }}</span>
+                <span>{{ address.area }}, {{ address.city }} – {{ address.pincode }}</span>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state slim">
+          <p>No saved addresses yet. <a href="#add-address">Add one below</a> to continue.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="checkout-card">
+      <div class="checkout-card-head">
+        <div class="step-badge">2</div>
+        <div>
+          <h2>Payment method</h2>
+          <p>All payments are simulated — no real money moves.</p>
+        </div>
+      </div>
+      <div class="payment-options">
+        <label class="payment-option">
+          <input type="radio" name="payment_method" value="UPI" checked>
+          <span class="payment-radio"></span>
+          <span class="payment-icon">📱</span>
+          <span class="payment-body"><strong>UPI</strong><small>GPay, PhonePe, Paytm — demo screen</small></span>
+        </label>
+        <label class="payment-option">
+          <input type="radio" name="payment_method" value="Card">
+          <span class="payment-radio"></span>
+          <span class="payment-icon">💳</span>
+          <span class="payment-body"><strong>Credit / Debit Card</strong><small>Visa, Mastercard, RuPay — demo screen</small></span>
+        </label>
+        <label class="payment-option">
+          <input type="radio" name="payment_method" value="Cash on Delivery">
+          <span class="payment-radio"></span>
+          <span class="payment-icon">💵</span>
+          <span class="payment-body"><strong>Cash on Delivery</strong><small>Pay when your food arrives</small></span>
+        </label>
+      </div>
+      <div class="secure-note">🔒 This is a portfolio demo. Payment screens are fake and no data is stored.</div>
+    </section>
+
+    <section class="checkout-card checkout-items">
+      <div class="checkout-card-head">
+        <div class="step-badge">3</div>
+        <div>
+          <h2>Your order</h2>
+          <p>{{ state.count }} item{{ 's' if state.count != 1 else '' }} from {{ state.restaurant.name }}</p>
+        </div>
+        <a class="text-btn" href="{{ url_for('orders.cart') }}">Edit</a>
+      </div>
+      <ul class="checkout-item-list">
+        {% for item in state['items'] %}
+          <li>
+            <span class="food-marker {{ 'veg' if item.is_veg else 'nonveg' }}"><span class="marker-dot"></span></span>
+            <span class="checkout-item-name">{{ item.name }} <small>{{ item.portion }} × {{ item.quantity }}</small></span>
+            <span>{{ item.line_total|inr }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if state.coupon and not state.coupon_error %}
+        <div class="checkout-coupon">🎟️ {{ state.coupon.code }} applied — you saved {{ state.bill.discount|inr }}</div>
+      {% endif %}
+    </section>
+
+    <div class="checkout-mobile-submit">
+      <button type="submit" class="btn btn-primary full-width">
+        Place order · {{ state.bill.grand_total|inr }}
+      </button>
+    </div>
+  </form>
+
+  <aside class="checkout-aside">
+    <div class="bill-card checkout-bill">
+      <div class="checkout-restaurant">
+        <img src="{{ state.restaurant.image }}" alt=""
+             onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+        <div><strong>{{ state.restaurant.name }}</strong><span>{{ state.restaurant.area }}</span></div>
+      </div>
+      <h2>Bill summary</h2>
+      <div class="bill-rows">
+        <div><span>Item total</span><span>{{ state.bill.item_total|inr }}</span></div>
+        <div><span>Delivery fee</span><span>{% if state.bill.delivery_fee == 0 %}<span class="free-text">FREE</span>{% else %}{{ state.bill.delivery_fee|inr }}{% endif %}</span></div>
+        <div><span>GST (5%)</span><span>{{ state.bill.gst|inr }}</span></div>
+        <div><span>Platform fee</span><span>{{ state.bill.platform_fee|inr }}</span></div>
+        {% if state.bill.discount %}
+          <div class="discount-row"><span>Coupon discount</span><span>− {{ state.bill.discount|inr }}</span></div>
+        {% endif %}
+      </div>
+      <div class="bill-total"><span>Total to pay</span><strong>{{ state.bill.grand_total|inr }}</strong></div>
+      <button type="submit" form="checkoutForm" class="btn btn-primary full-width checkout-cta">
+        Place order · {{ state.bill.grand_total|inr }}
+      </button>
+      <p class="bill-note">For UPI and cards you'll see a simulated payment screen next. Cash orders skip straight to confirmation.</p>
+    </div>
+
+    <div class="side-note-card">
+      <span>🛵</span>
+      <p><strong>Live tracking included.</strong><br>After ordering, watch the status move from kitchen to doorstep. Owners update it too.</p>
+    </div>
+  </aside>
+</div>
+
+<section class="container" id="add-address">
+  <div class="checkout-card add-address-card">
+    <div class="checkout-card-head">
+      <div class="step-badge">+</div>
+      <div>
+        <h2>Add a new address</h2>
+        <p>Save it now and use it at checkout.</p>
+      </div>
+    </div>
+    <form action="{{ url_for('customer.add_address') }}" method="post" class="form-grid">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('orders.checkout') }}">
+      <label class="field">
+        <span>Label</span>
+        <select name="label">
+          <option>Home</option><option>Work</option><option>Other</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>House / flat / building</span>
+        <input type="text" name="house" placeholder="Flat 402, Palm Meadows" required>
+      </label>
+      <label class="field span-2">
+        <span>Street / area details</span>
+        <input type="text" name="street" placeholder="80 Feet Road, 4th Block" required>
+      </label>
+      <label class="field">
+        <span>Area</span>
+        <select name="area" required>
+          <option value="">Choose your area</option>
+          {% for area in areas %}<option>{{ area }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>City</span>
+        <input type="text" name="city" value="Bengaluru" required>
+      </label>
+      <label class="field">
+        <span>Pincode</span>
+        <input type="text" name="pincode" inputmode="numeric" maxlength="6" pattern="\d{6}" placeholder="560034" required>
+      </label>
+      <label class="checkline">
+        <input type="checkbox" name="is_default" value="1"> Make this my default address
+      </label>
+      <div class="form-actions span-2">
+        <button type="submit" class="btn btn-primary">Save address</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

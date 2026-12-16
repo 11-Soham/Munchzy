@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="container auth-shell">
+    <aside class="auth-art">
+      <a class="auth-logo" href="{{ url_for('customer.home') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="">
+        <span class="brand-word">Munchzy<span class="brand-dot">.</span></span>
+      </a>
+      <div class="auth-art-copy">
+        <span class="eyebrow">Welcome back</span>
+        <h1>Good food<br>missed you. <span class="scribble">🥡</span></h1>
+        <p>Log in to pick up where your cravings left off — saved carts, live tracking and all your favourite kitchens.</p>
+      </div>
+      <div class="auth-art-plate" aria-hidden="true">
+        <span>🍛</span><span>🍕</span><span>🥟</span><span>🍰</span>
+      </div>
+      <div class="auth-art-note">
+        <strong>🔐 Demo account</strong>
+        <span>customer@munchzy.com / Munchzy@123</span>
+      </div>
+    </aside>
+
+    <div class="auth-card">
+      <div class="auth-card-head">
+        <span class="eyebrow">Log in</span>
+        <h2>Hungry? Same here.</h2>
+        <p>Use the toggle to log in as a customer or a restaurant partner.</p>
+      </div>
+
+      <form action="{{ url_for('auth.login', next=next) if next else url_for('auth.login') }}" method="post" class="auth-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+        <div class="role-toggle" role="radiogroup" aria-label="Account type">
+          <label class="{{ 'is-active' if role == 'customer' }}">
+            <input type="radio" name="role" value="customer" {% if role == 'customer' %}checked{% endif %}>
+            <span>🍽️ Customer</span>
+          </label>
+          <label class="{{ 'is-active' if role == 'owner' }}">
+            <input type="radio" name="role" value="owner" {% if role == 'owner' %}checked{% endif %}>
+            <span>🏪 Restaurant</span>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Email</span>
+          <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required autofocus>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
+        </label>
+
+        <button type="submit" class="btn btn-primary full-width">Let's eat <span aria-hidden="true">→</span></button>
+      </form>
+
+      <div class="auth-divider"><span>New to Munchzy?</span></div>
+      <div class="auth-alt-actions">
+        <a class="btn btn-quiet" href="{{ url_for('auth.signup_customer') }}">Create customer account</a>
+        <a class="btn btn-quiet" href="{{ url_for('auth.signup_owner') }}">List your restaurant</a>
+      </div>
+
+      <div class="auth-demo-box">
+        <strong>Try the demo</strong>
+        <div><span>Customer</span><code>customer@munchzy.com</code><code>Munchzy@123</code></div>
+        <div><span>Owner</span><code>owner@munchzy.com</code><code>Munchzy@123</code></div>
+        <small>The role toggle must match the account type.</small>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

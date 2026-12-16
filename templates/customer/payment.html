@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="payment-wrap">
+  <div class="container">
+    <div class="payment-shell">
+      <div class="payment-main">
+        <span class="eyebrow">Demo payment</span>
+        <h1>Pay {{ order.grand_total|inr }}</h1>
+        <p class="payment-sub">Order <strong>{{ order_code(order) }}</strong> at {{ order.restaurant_name }}. This is a simulated payment screen — nothing is charged.</p>
+
+        <div class="demo-strip">
+          <span>🧪</span>
+          <span>Portfolio demo: use any values. No card or UPI details are stored or sent anywhere.</span>
+        </div>
+
+        <form action="{{ url_for('orders.payment', order_id=order.id) }}" method="post" class="pay-form" data-pay-form>
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          {% if order.payment_method == 'UPI' %}
+            <div class="pay-method-head">
+              <span class="pay-logo">UPI</span>
+              <span>Pay using any UPI app</span>
+            </div>
+            <label class="field">
+              <span>UPI ID</span>
+              <input type="text" name="upi_id" value="aarav@okhdfc" placeholder="yourname@bank" required>
+            </label>
+            <div class="upi-apps" aria-hidden="true">
+              <span>GPay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span>
+            </div>
+          {% elif order.payment_method == 'Card' %}
+            <div class="pay-method-head">
+              <span class="pay-logo">💳</span>
+              <span>Card payment</span>
+            </div>
+            <label class="field">
+              <span>Card number</span>
+              <input type="text" name="card_number" value="4111 1111 1111 1111" inputmode="numeric" maxlength="19" required data-card-number>
+            </label>
+            <div class="form-grid">
+              <label class="field">
+                <span>Expiry</span>
+                <input type="text" name="expiry" value="12/30" placeholder="MM/YY" maxlength="5" required>
+              </label>
+              <label class="field">
+                <span>CVV</span>
+                <input type="password" name="cvv" value="123" inputmode="numeric" maxlength="4" required>
+              </label>
+            </div>
+            <label class="field">
+              <span>Name on card</span>
+              <input type="text" name="card_name" value="{{ current_user.name }}" required>
+            </label>
+          {% endif %}
+
+          <button type="submit" class="btn btn-primary full-width pay-btn">
+            <span class="pay-btn-label">Pay {{ order.grand_total|inr }} securely</span>
+            <span class="pay-spinner" hidden></span>
+          </button>
+          <p class="pay-small">By paying you agree this is pretend money and the food is pretend too. 🥲</p>
+        </form>
+      </div>
+
+      <aside class="payment-aside">
+        <div class="payment-summary">
+          <div class="checkout-restaurant">
+            <img src="{{ order.restaurant_image }}" alt=""
+                 onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+            <div><strong>{{ order.restaurant_name }}</strong><span>{{ order.restaurant_area }}</span></div>
+          </div>
+          <h2>Order summary</h2>
+          <ul class="checkout-item-list">
+            {% for item in items %}
+              <li>
+                <span class="checkout-item-name">{{ item.name }} <small>{{ item.portion }} × {{ item.quantity }}</small></span>
+                <span>{{ (item.unit_price * item.quantity)|inr }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          <div class="bill-rows">
+            <div><span>Item total</span><span>{{ order.item_total|inr }}</span></div>
+            <div><span>Delivery fee</span><span>{{ order.delivery_fee|inr }}</span></div>
+            <div><span>GST</span><span>{{ order.gst|inr }}</span></div>
+            <div><span>Platform fee</span><span>{{ order.platform_fee|inr }}</span></div>
+            {% if order.discount %}<div class="discount-row"><span>Discount</span><span>− {{ order.discount|inr }}</span></div>{% endif %}
+          </div>
+          <div class="bill-total"><span>Total</span><strong>{{ order.grand_total|inr }}</strong></div>
+        </div>
+        <div class="side-note-card">
+          <span>🔒</span>
+          <p><strong>Simulated checkout.</strong><br>Munchzy never stores payment details. A real app would use a gateway like Razorpay or Stripe.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

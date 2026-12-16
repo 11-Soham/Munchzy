@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Green bowl">
+  <defs>
+    <linearGradient id="d3bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#145c3a"/>
+      <stop offset="0.6" stop-color="#1e7b4d"/>
+      <stop offset="1" stop-color="#54a869"/>
+    </linearGradient>
+    <radialGradient id="d3bowl" cx="42%" cy="34%" r="72%">
+      <stop offset="0" stop-color="#f2f7df"/>
+      <stop offset="1" stop-color="#d9e7c0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#d3bg)"/>
+  <circle cx="680" cy="80" r="140" fill="#eafff2" opacity="0.1"/>
+  <circle cx="100" cy="440" r="130" fill="#0b3220" opacity="0.18"/>
+  <circle cx="400" cy="250" r="152" fill="#f7fbeb" opacity="0.95"/>
+  <circle cx="400" cy="250" r="128" fill="#e6efcf"/>
+  <circle cx="400" cy="250" r="106" fill="url(#d3bowl)"/>
+  <g fill="#4f9e4a">
+    <ellipse cx="368" cy="222" rx="30" ry="20" transform="rotate(-20 368 222)"/>
+    <ellipse cx="436" cy="262" rx="28" ry="18" transform="rotate(14 436 262)"/>
+    <ellipse cx="386" cy="300" rx="24" ry="16" transform="rotate(-8 386 300)"/>
+  </g>
+  <g fill="#7fc06a">
+    <ellipse cx="420" cy="216" rx="22" ry="14" transform="rotate(18 420 216)"/>
+    <ellipse cx="350" cy="278" rx="20" ry="13" transform="rotate(-12 350 278)"/>
+  </g>
+  <g fill="#d94a3d">
+    <circle cx="444" cy="234" r="10"/><circle cx="376" cy="256" r="9"/><circle cx="412" cy="296" r="8"/><circle cx="346" cy="242" r="7"/>
+  </g>
+  <g fill="#f7d65a">
+    <ellipse cx="398" cy="236" rx="12" ry="8" transform="rotate(22 398 236)"/>
+    <ellipse cx="448" cy="286" rx="10" ry="7" transform="rotate(-16 448 286)"/>
+  </g>
+  <g fill="#9b6b3a">
+    <circle cx="356" cy="304" r="9"/><circle cx="424" cy="268" r="7"/><circle cx="390" cy="214" r="6"/>
+  </g>
+  <g fill="#eafff2" opacity="0.65">
+    <circle cx="418" cy="316" r="3"/><circle cx="340" cy="216" r="2.6"/><circle cx="456" cy="306" r="2.4"/>
+  </g>
+  <g stroke="#f7fbeb" stroke-width="9" stroke-linecap="round" opacity="0.9">
+    <path d="M228 178v140M218 178c-8 16-8 34 0 48M238 178c8 16 8 34 0 48"/>
+    <path d="M572 176c-14 2-22 20-22 42 0 18 8 30 22 32v66"/>
+  </g>
+  <text x="400" y="448" text-anchor="middle" font-family="'Baloo 2','Trebuchet MS',sans-serif" font-size="30" font-weight="700" fill="#f7fbeb">Green bowl</text>
+</svg>

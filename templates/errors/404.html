@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container error-page">
+  <div class="error-art" aria-hidden="true">
+    <span class="error-code">404</span>
+    <span class="error-plate">🍽️</span>
+  </div>
+  <span class="eyebrow">Off the menu</span>
+  <h1>This page went missing.</h1>
+  <p>{{ message or "We looked in every kitchen - this page isn't on the menu." }}</p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{{ url_for('customer.home') }}">Back to home</a>
+    <a class="btn btn-quiet" href="{{ url_for('customer.restaurants') }}">Browse restaurants</a>
+  </div>
+  <div class="error-suggestions">
+    <span>Maybe you were hungry for:</span>
+    <a href="{{ url_for('customer.restaurants', q='biryani') }}">Biryani</a>
+    <a href="{{ url_for('customer.restaurants', q='pizza') }}">Pizza</a>
+    <a href="{{ url_for('customer.restaurants', offers='1') }}">Offers</a>
+  </div>
+</section>
+{% endblock %}

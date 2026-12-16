@@ -1,0 +1,118 @@
+{% extends "restaurant/base.html" %}
+
+{% block content %}
+<div class="owner-page-head">
+  <div>
+    <span class="eyebrow">The numbers</span>
+    <h2>Your last 7 days at a glance</h2>
+    <p>Simple, honest numbers. No confusing dashboards.</p>
+  </div>
+  <span class="owner-date-chip">Last 7 days · {{ start_date|short_date }} → {{ now|short_date }}</span>
+</div>
+
+<div class="stat-grid">
+  <article class="stat-card">
+    <span class="stat-icon">🧾</span>
+    <div><span class="stat-label">Orders this week</span><strong>{{ week_orders }}</strong><small>Excluding cancellations</small></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon">💰</span>
+    <div><span class="stat-label">Revenue this week</span><strong>{{ week_revenue|inr }}</strong><small>Order value, before costs</small></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon">🏠</span>
+    <div><span class="stat-label">Delivered</span><strong>{{ week_delivered }}</strong><small>Completed orders</small></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon">📊</span>
+    <div><span class="stat-label">Average order value</span><strong>{{ aov|inr }}</strong><small>This week</small></div>
+  </article>
+</div>
+
+<div class="analytics-grid">
+  <section class="owner-panel chart-panel">
+    <div class="owner-panel-head">
+      <div><h2>Orders &amp; revenue</h2><span>Last 7 days</span></div>
+      <span class="chart-legend"><i class="legend-orders"></i> Orders <i class="legend-revenue"></i> Revenue</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="revenueChart" aria-label="Orders and revenue over the last seven days" role="img"></canvas>
+    </div>
+    <noscript><p class="muted-small">Enable JavaScript to see this chart. The daily table below has the same data.</p></noscript>
+  </section>
+
+  <section class="owner-panel chart-panel">
+    <div class="owner-panel-head">
+      <div><h2>Top dishes</h2><span>By quantity sold</span></div>
+    </div>
+    <div class="chart-wrap doughnut-wrap">
+      <canvas id="dishesChart" aria-label="Top dishes by quantity" role="img"></canvas>
+    </div>
+    <p class="muted-small">All-time bestsellers from non-cancelled orders.</p>
+  </section>
+</div>
+
+<section class="owner-panel">
+  <div class="owner-panel-head">
+    <div><h2>Top-selling dishes</h2><span>All time, by orders</span></div>
+    <a class="text-btn" href="{{ url_for('owner.menu') }}">Manage menu →</a>
+  </div>
+  {% if top_dishes %}
+    <div class="table-scroll">
+      <table class="owner-table">
+        <thead><tr><th>#</th><th>Dish</th><th>Quantity sold</th><th>Revenue</th><th>Share</th></tr></thead>
+        <tbody>
+          {% set max_qty = top_dishes[0].qty or 1 %}
+          {% for dish in top_dishes %}
+            <tr>
+              <td><span class="rank">{{ loop.index }}</span></td>
+              <td><strong>{{ dish.name }}</strong></td>
+              <td>{{ dish.qty }}</td>
+              <td>{{ dish.revenue|inr }}</td>
+              <td>
+                <div class="mini-bar"><span style="width: {{ (dish.qty * 100 / max_qty)|round }}%"></span></div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="owner-empty slim"><p>No sales yet. The first order is the hardest — and the tastiest.</p></div>
+  {% endif %}
+</section>
+
+<section class="owner-panel">
+  <div class="owner-panel-head">
+    <div><h2>Day by day</h2><span>Table view of the chart</span></div>
+  </div>
+  <div class="table-scroll">
+    <table class="owner-table daily-table">
+      <thead><tr><th>Day</th><th>Orders</th><th>Revenue</th></tr></thead>
+      <tbody>
+        {% for label in labels %}
+          <tr>
+            <td>{{ label }}</td>
+            <td>{{ orders_by_day[loop.index0] }}</td>
+            <td>{{ revenue_by_day[loop.index0]|inr }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script id="analyticsData" type="application/json">
+  {{ {
+    "labels": labels,
+    "orders": orders_by_day,
+    "revenue": revenue_by_day,
+    "dishLabels": top_dishes|map(attribute='name')|list,
+    "dishQty": top_dishes|map(attribute='qty')|list
+  }|tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+{% endblock %}

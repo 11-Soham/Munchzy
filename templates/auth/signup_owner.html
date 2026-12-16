@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-page signup-page owner-signup-page">
+  <div class="container auth-shell">
+    <aside class="auth-art owner-art">
+      <a class="auth-logo" href="{{ url_for('customer.home') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="">
+        <span class="brand-word">Munchzy<span class="brand-dot">.</span></span>
+      </a>
+      <div class="auth-art-copy">
+        <span class="eyebrow">For restaurant partners</span>
+        <h1>Your kitchen,<br><span class="scribble">on every phone.</span></h1>
+        <p>Join Munchzy, put your menu online and manage orders from one clean dashboard. No commissions in this demo, obviously.</p>
+      </div>
+      <ul class="auth-perks">
+        <li>🍽️ Add dishes with half &amp; full pricing</li>
+        <li>🟢 Open/closed toggle in one tap</li>
+        <li>📊 Daily sales and top dishes</li>
+        <li>⭐ Customer reviews in one place</li>
+      </ul>
+      <div class="auth-art-note">
+        <strong>Demo kitchen?</strong>
+        <span>Sign up fresh and start with an empty menu — add your first dish in under a minute.</span>
+      </div>
+    </aside>
+
+    <div class="auth-card wide">
+      <div class="auth-card-head">
+        <span class="eyebrow">Restaurant signup</span>
+        <h2>Let's get your kitchen live.</h2>
+        <p>One form sets up your owner account and your restaurant profile.</p>
+      </div>
+
+      <form action="{{ url_for('auth.signup_owner') }}" method="post" enctype="multipart/form-data" class="auth-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+        <div class="form-section-label"><span>1</span> Owner details</div>
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>Owner name</span>
+            <input type="text" name="name" value="{{ form.get('name', '') }}" placeholder="Kabir Khan" required minlength="2">
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" name="email" value="{{ form.get('email', '') }}" placeholder="kitchen@example.com" required>
+          </label>
+          <label class="field">
+            <span>Mobile</span>
+            <input type="tel" name="mobile" value="{{ form.get('mobile', '') }}" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="98765 43210" required>
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input type="password" name="password" minlength="6" placeholder="At least 6 characters" required autocomplete="new-password">
+          </label>
+          <label class="field">
+            <span>Confirm password</span>
+            <input type="password" name="confirm" minlength="6" placeholder="Same again" required autocomplete="new-password">
+          </label>
+        </div>
+
+        <div class="form-section-label"><span>2</span> Restaurant details</div>
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>Restaurant name</span>
+            <input type="text" name="restaurant_name" value="{{ form.get('restaurant_name', '') }}" placeholder="Aai's Kitchen" required minlength="3">
+          </label>
+          <label class="field span-2">
+            <span>Cuisines</span>
+            <input type="text" name="cuisines" value="{{ form.get('cuisines', '') }}" placeholder="Maharashtrian, Thali, Home Food" required>
+            <small>Separate with commas. These power search and filters.</small>
+          </label>
+          <label class="field span-2">
+            <span>Short description</span>
+            <textarea name="description" rows="3" maxlength="400" placeholder="What makes your kitchen special?">{{ form.get('description', '') }}</textarea>
+          </label>
+          <label class="field span-2">
+            <span>Street address</span>
+            <input type="text" name="address" value="{{ form.get('address', '') }}" placeholder="No. 14, 5th Cross, Koramangala" required>
+          </label>
+          <label class="field">
+            <span>Area</span>
+            <select name="area" required>
+              <option value="">Choose area</option>
+              {% for area in areas %}
+                <option {% if form.get('area') == area %}selected{% endif %}>{{ area }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="field">
+            <span>City</span>
+            <input type="text" name="city" value="{{ form.get('city', 'Bengaluru') }}" required>
+          </label>
+          <label class="field">
+            <span>Opens at</span>
+            <input type="time" name="opening_time" value="{{ form.get('opening_time', '10:00') }}" required>
+          </label>
+          <label class="field">
+            <span>Closes at</span>
+            <input type="time" name="closing_time" value="{{ form.get('closing_time', '23:00') }}" required>
+          </label>
+          <label class="field span-2">
+            <span>Food type</span>
+            <select name="veg_type">
+              <option value="both" {% if form.get('veg_type') == 'both' %}selected{% endif %}>Veg &amp; non-veg</option>
+              <option value="veg" {% if form.get('veg_type') == 'veg' %}selected{% endif %}>Pure veg</option>
+              <option value="nonveg" {% if form.get('veg_type') == 'nonveg' %}selected{% endif %}>Non-veg only</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-section-label"><span>3</span> Restaurant image</div>
+        <p class="form-hint">Pick a default illustration or upload your own (JPG, PNG, WebP, under 5 MB).</p>
+        <div class="image-picker">
+          {% for filename, label in default_images %}
+            <label class="image-choice">
+              <input type="radio" name="image_choice" value="{{ filename }}" {% if loop.first %}checked{% endif %}>
+              <img src="{{ url_for('static', filename='images/' ~ filename) }}" alt="{{ label }}">
+              <span>{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+        <label class="field upload-field">
+          <span>Or upload an image</span>
+          <input type="file" name="image_file" accept="image/*">
+        </label>
+
+        <button type="submit" class="btn btn-primary full-width">Launch my kitchen <span aria-hidden="true">🔥</span></button>
+        <p class="auth-fineprint">You'll start with an empty menu and seven ready-made categories. You can edit everything later.</p>
+      </form>
+
+      <div class="auth-divider"><span>Already a partner?</span></div>
+      <div class="auth-alt-actions">
+        <a class="btn btn-quiet" href="{{ url_for('auth.login', role='owner') }}">Log in to dashboard</a>
+        <a class="btn btn-quiet" href="{{ url_for('auth.signup_customer') }}">I'm just hungry</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

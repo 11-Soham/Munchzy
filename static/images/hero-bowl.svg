@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 620" role="img" aria-label="A warm bowl of Indian food">
+  <defs>
+    <radialGradient id="hbBg" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#fff6e9"/>
+      <stop offset="1" stop-color="#fbe1c6"/>
+    </radialGradient>
+    <radialGradient id="hbCurry" cx="42%" cy="36%" r="70%">
+      <stop offset="0" stop-color="#f7b23d"/>
+      <stop offset="0.6" stop-color="#ea8a26"/>
+      <stop offset="1" stop-color="#d96a1c"/>
+    </radialGradient>
+    <linearGradient id="hbNaan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6d79c"/>
+      <stop offset="1" stop-color="#e7b467"/>
+    </linearGradient>
+    <filter id="hbSoft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#8a4b1e" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <rect width="620" height="620" fill="url(#hbBg)"/>
+  <circle cx="92" cy="96" r="34" fill="#f5a623" opacity="0.18"/>
+  <circle cx="546" cy="132" r="18" fill="#e23744" opacity="0.16"/>
+  <circle cx="102" cy="524" r="12" fill="#1e7b4d" opacity="0.18"/>
+  <circle cx="512" cy="520" r="40" fill="#f5a623" opacity="0.12"/>
+
+  <!-- plate -->
+  <g filter="url(#hbSoft)">
+    <circle cx="310" cy="320" r="252" fill="#fffaf2"/>
+    <circle cx="310" cy="320" r="252" fill="none" stroke="#efd9c2" stroke-width="3"/>
+    <circle cx="310" cy="320" r="228" fill="#f3e3d0"/>
+    <circle cx="310" cy="320" r="214" fill="#fffaf2"/>
+  </g>
+
+  <!-- curry bowl -->
+  <circle cx="310" cy="320" r="188" fill="#2a1b12" opacity="0.1"/>
+  <circle cx="310" cy="310" r="184" fill="#fdf1de"/>
+  <circle cx="310" cy="310" r="166" fill="url(#hbCurry)"/>
+  <circle cx="310" cy="310" r="166" fill="none" stroke="#c05c14" stroke-width="5" opacity="0.35"/>
+
+  <!-- butter chicken pieces -->
+  <g fill="#a83a20">
+    <ellipse cx="258" cy="266" rx="34" ry="26" transform="rotate(-18 258 266)"/>
+    <ellipse cx="358" cy="248" rx="31" ry="24" transform="rotate(14 358 248)"/>
+    <ellipse cx="386" cy="330" rx="36" ry="27" transform="rotate(-8 386 330)"/>
+    <ellipse cx="268" cy="360" rx="30" ry="23" transform="rotate(20 268 360)"/>
+    <ellipse cx="330" cy="390" rx="27" ry="21" transform="rotate(-14 330 390)"/>
+  </g>
+  <g fill="#d05a2c" opacity="0.85">
+    <ellipse cx="252" cy="258" rx="13" ry="9" transform="rotate(-18 252 258)"/>
+    <ellipse cx="378" cy="326" rx="12" ry="9" transform="rotate(-8 378 326)"/>
+    <ellipse cx="326" cy="384" rx="10" ry="7" transform="rotate(-14 326 384)"/>
+  </g>
+
+  <!-- rice -->
+  <g fill="#fff8ec">
+    <ellipse cx="312" cy="214" rx="63" ry="34"/>
+    <ellipse cx="286" cy="206" rx="18" ry="10" transform="rotate(-20 286 206)"/>
+    <ellipse cx="322" cy="200" rx="15" ry="8" transform="rotate(12 322 200)"/>
+    <ellipse cx="346" cy="215" rx="17" ry="9" transform="rotate(-8 346 215)"/>
+  </g>
+  <g fill="#efe0c9">
+    <ellipse cx="300" cy="222" rx="9" ry="5" transform="rotate(-16 300 222)"/>
+    <ellipse cx="332" cy="226" rx="8" ry="4" transform="rotate(10 332 226)"/>
+  </g>
+
+  <!-- greens -->
+  <g fill="#3f8f4f">
+    <ellipse cx="222" cy="318" rx="20" ry="12" transform="rotate(28 222 318)"/>
+    <ellipse cx="410" cy="270" rx="17" ry="10" transform="rotate(-24 410 270)"/>
+    <ellipse cx="360" cy="360" rx="16" ry="9" transform="rotate(38 360 360)"/>
+  </g>
+  <g fill="#67b26f">
+    <circle cx="236" cy="304" r="6"/>
+    <circle cx="398" cy="286" r="5"/>
+    <circle cx="350" cy="344" r="5"/>
+  </g>
+
+  <!-- cream swirl -->
+  <path d="M226 366c26 26 60 34 92 22" stroke="#fff4df" stroke-width="11" stroke-linecap="round" fill="none" opacity="0.9"/>
+  <path d="M250 392c22 14 48 16 70 6" stroke="#fff4df" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.6"/>
+
+  <!-- coriander -->
+  <g fill="#2c7a44">
+    <circle cx="300" cy="272" r="7"/>
+    <circle cx="316" cy="286" r="5"/>
+    <circle cx="290" cy="292" r="4.5"/>
+    <circle cx="330" cy="270" r="4"/>
+    <circle cx="250" cy="330" r="4.5"/>
+    <circle cx="360" cy="300" r="4"/>
+  </g>
+
+  <!-- naan -->
+  <g transform="rotate(-16 472 402)">
+    <ellipse cx="472" cy="402" rx="96" ry="62" fill="url(#hbNaan)"/>
+    <ellipse cx="472" cy="402" rx="96" ry="62" fill="none" stroke="#d39a4b" stroke-width="3" opacity="0.55"/>
+    <g fill="#b97c33" opacity="0.55">
+      <ellipse cx="432" cy="382" rx="13" ry="7"/>
+      <ellipse cx="486" cy="410" rx="15" ry="8"/>
+      <ellipse cx="466" cy="368" rx="8" ry="5"/>
+      <ellipse cx="512" cy="388" rx="9" ry="6"/>
+      <ellipse cx="442" cy="424" rx="10" ry="6"/>
+    </g>
+    <g fill="#fff3d6" opacity="0.7">
+      <circle cx="450" cy="396" r="3"/>
+      <circle cx="500" cy="424" r="2.6"/>
+      <circle cx="472" cy="388" r="2.4"/>
+    </g>
+  </g>
+
+  <!-- lime wedge -->
+  <g transform="rotate(18 186 420)">
+    <path d="M146 420a44 44 0 0 1 80 0Z" fill="#8fbe3f"/>
+    <path d="M154 420a36 36 0 0 1 64 0Z" fill="#d7ea9a"/>
+    <path d="M186 420l0-30M168 420l8-26M204 420l-8-26" stroke="#a9ce63" stroke-width="2.4" opacity="0.8"/>
+  </g>
+
+  <!-- little spice scatter -->
+  <g fill="#c05c14" opacity="0.5">
+    <circle cx="112" cy="256" r="4"/>
+    <circle cx="132" cy="284" r="3"/>
+    <circle cx="520" cy="222" r="3.5"/>
+    <circle cx="540" cy="250" r="2.6"/>
+  </g>
+  <g fill="#3f8f4f" opacity="0.45">
+    <circle cx="96" cy="350" r="3"/>
+    <circle cx="536" cy="340" r="4"/>
+  </g>
+</svg>

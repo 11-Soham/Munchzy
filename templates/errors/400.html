@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container error-page">
+  <div class="error-art" aria-hidden="true">
+    <span class="error-code">400</span>
+    <span class="error-plate">🤔</span>
+  </div>
+  <span class="eyebrow">Hmm, that didn't work</span>
+  <h1>Something looked a little off.</h1>
+  <p>{{ message or "Something about that request looked off. Go back, refresh and try again." }}</p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{{ url_for('customer.home') }}">Back to home</a>
+    <button type="button" class="btn btn-quiet" onclick="history.back()">Go back</button>
+  </div>
+</section>
+{% endblock %}

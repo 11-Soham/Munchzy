@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container page-head">
+  <div>
+    <span class="eyebrow">Your shortlist</span>
+    <h1>Favourite kitchens <span class="heading-emoji">💚</span></h1>
+    <p>The places you keep coming back to.</p>
+  </div>
+  <a class="see-all" href="{{ url_for('customer.restaurants') }}">Find more →</a>
+</section>
+
+<div class="container">
+  {% if restaurants %}
+    <div class="restaurant-grid">
+      {% for restaurant in restaurants %}
+        {% include "partials/restaurant_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-emoji bounce">💚</div>
+      <h2>No favourites yet</h2>
+      <p>Tap the heart on any restaurant and it'll live here, ready for your next craving.</p>
+      <a class="btn btn-primary" href="{{ url_for('customer.restaurants') }}">Explore restaurants</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

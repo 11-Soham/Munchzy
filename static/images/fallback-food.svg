@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-label="Munchzy dish placeholder">
+  <defs>
+    <linearGradient id="fbBg" x1="0" y1="0" x2="600" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff4e6"/>
+      <stop offset="1" stop-color="#fbe6d2"/>
+    </linearGradient>
+    <linearGradient id="fbFood" x1="200" y1="170" x2="400" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5a623"/>
+      <stop offset="1" stop-color="#e23744"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#fbBg)"/>
+  <circle cx="86" cy="70" r="46" fill="#f5a623" opacity="0.12"/>
+  <circle cx="520" cy="390" r="70" fill="#e23744" opacity="0.09"/>
+  <circle cx="300" cy="220" r="128" fill="#ffffff" opacity="0.75"/>
+  <circle cx="300" cy="220" r="118" fill="none" stroke="#e6cfb6" stroke-width="3" stroke-dasharray="10 9"/>
+  <circle cx="300" cy="220" r="82" fill="url(#fbFood)"/>
+  <circle cx="300" cy="220" r="62" fill="#fff1d6" opacity="0.32"/>
+  <path d="M250 200c14-16 38-20 56-10M270 246c16 12 42 10 56-4" stroke="#fff8f1" stroke-width="7" stroke-linecap="round" opacity="0.65" fill="none"/>
+  <circle cx="322" cy="196" r="9" fill="#fff8f1" opacity="0.8"/>
+  <circle cx="278" cy="236" r="6" fill="#fff8f1" opacity="0.65"/>
+  <path d="M194 330h212" stroke="#d9bda4" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+  <text x="300" y="378" text-anchor="middle" font-family="'Baloo 2', 'Trebuchet MS', sans-serif" font-size="27" font-weight="700" fill="#8a6a54">Fresh from the kitchen</text>
+  <text x="300" y="404" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Segoe UI', sans-serif" font-size="14" letter-spacing="4" fill="#b39a85">MUNCHZY</text>
+</svg>

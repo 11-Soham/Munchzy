@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% set track_steps = [
+  ('placed', 'Order placed', '🧾', 'We got your order'),
+  ('accepted', 'Accepted', '✅', 'Kitchen said yes'),
+  ('preparing', 'Preparing', '👨‍🍳', 'Your food is cooking'),
+  ('out_for_delivery', 'On the way', '🛵', 'Scooter is rolling'),
+  ('delivered', 'Delivered', '🏠', 'Dinner is served')
+] %}
+
+{% set status_titles = {
+  'placed': 'Your order is in!',
+  'accepted': 'The kitchen accepted it.',
+  'preparing': 'Your food is being cooked.',
+  'out_for_delivery': 'Your food is on its way!',
+  'delivered': 'Delivered. Enjoy your meal!',
+  'cancelled': 'This order was cancelled.'
+} %}
+
+{% block content %}
+<section class="track-hero">
+  <div class="container track-hero-inner">
+    <div>
+      <nav class="breadcrumb light" aria-label="Breadcrumb">
+        <a href="{{ url_for('orders.history') }}">Your orders</a><span>/</span><span>{{ order_code(order) }}</span>
+      </nav>
+      <span class="eyebrow">Live tracking</span>
+      <h1>{{ order.restaurant_name }} <span class="heading-emoji">🛵</span></h1>
+      <p>Order <strong>{{ order_code(order) }}</strong> · {{ order.created_at|friendly_time }}</p>
+    </div>
+    <div class="track-hero-actions">
+      <a class="btn btn-quiet light" href="{{ url_for('orders.invoice', order_id=order.id) }}">View invoice</a>
+      <a class="btn btn-quiet light" href="{{ url_for('customer.restaurant_detail', restaurant_id=order.restaurant_id) }}">Visit kitchen</a>
+    </div>
+  </div>
+</section>
+
+<div class="container track-layout" id="trackRoot"
+     data-order-id="{{ order.id }}"
+     data-status-url="{{ url_for('api.order_status', order_id=order.id) }}"
+     data-review-url="{{ url_for('orders.review', order_id=order.id) }}">
+
+  <div class="track-main">
+    <section class="tracking-card">
+      <div class="tracking-live"><span class="live-dot"></span> Updates automatically</div>
+
+      <div class="tracking-status-row">
+        <div>
+          <span class="tracking-status-label" data-status-label>{{ order_status_label(order.status) }}</span>
+          <h2 data-status-title>{{ status_titles.get(order.status, order_status_label(order.status)) }}</h2>
+          <p data-status-note>
+            {% if events %}{{ events[-1].note }}{% else %}We're waiting for the kitchen.{% endif %}
+          </p>
+        </div>
+        <div class="tracking-eta">
+          <span>Estimated arrival</span>
+          <strong>{{ order.delivery_time }} min</strong>
+        </div>
+      </div>
+
+      <div class="scooter-scene {{ 'is-riding' if order.status == 'out_for_delivery' else '' }}" data-scooter-scene>
+        <div class="scooter-road">
+          <span class="road-dash"></span>
+          <span class="scooter-emoji" style="--track-progress: {{ (current_index * 25) if current_index >= 0 else 0 }}%">🛵</span>
+        </div>
+        <div class="road-labels"><span>{{ order.restaurant_name }}</span><span>Your doorstep</span></div>
+      </div>
+
+      <div class="track-steps" data-track-steps>
+        {% for key, label, icon, subtitle in track_steps %}
+          {% set step_index = loop.index0 %}
+          <div class="track-step
+                      {% if current_index > step_index %}is-done{% elif current_index == step_index %}is-current{% endif %}
+                      {% if order.status == 'cancelled' %}is-skipped{% endif %}"
+               data-step="{{ key }}">
+            <div class="track-step-icon">{{ icon }}</div>
+            <div class="track-step-text">
+              <strong>{{ label }}</strong>
+              <span>{{ subtitle }}</span>
+              <small data-step-time>{{ step_times.get(key)|friendly_time if step_times.get(key) else '' }}</small>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if order.status == 'cancelled' %}
+        <div class="notice notice-error" data-cancelled-notice>
+          <span>🚫</span>
+          <div><strong>Order cancelled.</strong> {% if order.payment_status == 'refunded' %}Your simulated payment has been refunded.{% endif %}</div>
+        </div>
+      {% endif %}
+
+      <div class="tracking-footer">
+        <span>🔄 Keep this page open — the status refreshes every few seconds.</span>
+        <button type="button" class="text-btn" data-track-refresh>Refresh now</button>
+      </div>
+    </section>
+
+    <section class="track-card">
+      <div class="track-card-head">
+        <h2>Order timeline</h2>
+        <span>{{ events|length }} update{{ 's' if events|length != 1 else '' }}</span>
+      </div>
+      <ol class="event-timeline" data-event-timeline>
+        {% for event in events %}
+          <li class="{{ 'is-latest' if loop.last else '' }}">
+            <span class="event-dot"></span>
+            <div>
+              <strong>{{ event.note or status_labels.get(event.status, event.status) }}</strong>
+              <span>{{ event.created_at|friendly_time }}</span>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <section class="track-card">
+      <div class="track-card-head">
+        <h2>Your order</h2>
+        <span>{{ items|length }} item{{ 's' if items|length != 1 else '' }}</span>
+      </div>
+      <ul class="checkout-item-list">
+        {% for item in items %}
+          <li>
+            <span class="checkout-item-name">{{ item.name }} <small>{{ item.portion }} × {{ item.quantity }}</small>{% if item.instructions %}<em>“{{ item.instructions }}”</em>{% endif %}</span>
+            <span>{{ (item.unit_price * item.quantity)|inr }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="track-bill-row">
+        <span>Delivering to: {{ order.address_text }}</span>
+        <strong>{{ order.grand_total|inr }}</strong>
+      </div>
+    </section>
+  </div>
+
+  <aside class="track-side">
+    <section class="partner-card">
+      <span class="eyebrow">Your delivery partner</span>
+      <div class="partner-row">
+        <span class="partner-avatar">{{ order.delivery_partner|initials if order.delivery_partner else '🛵' }}</span>
+        <div>
+          <strong>{{ order.delivery_partner or 'Partner being assigned' }}</strong>
+          <span>{{ order.delivery_partner_phone or '—' }}</span>
+        </div>
+      </div>
+      <div class="partner-note">📞 Contact details are fake — it's a demo delivery.</div>
+    </section>
+
+    <section class="track-side-card">
+      <h3>Payment</h3>
+      <div class="track-detail-row"><span>Method</span><strong>{{ order.payment_method }}</strong></div>
+      <div class="track-detail-row"><span>Status</span><strong class="capitalize">{{ order.payment_status.replace('cod', 'Pay on delivery') }}</strong></div>
+      <div class="track-detail-row"><span>Order total</span><strong>{{ order.grand_total|inr }}</strong></div>
+      <a class="text-btn" href="{{ url_for('orders.invoice', order_id=order.id) }}">Download / print invoice →</a>
+    </section>
+
+    <section class="track-side-card track-actions">
+      <h3>Need to do something?</h3>
+      {% if can_cancel %}
+        <form action="{{ url_for('orders.cancel', order_id=order.id) }}" method="post" data-cancel-form
+              onsubmit="return confirm('Cancel this order? This can only be done before preparation starts.')">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger full-width" data-cancel-button>Cancel order</button>
+        </form>
+      {% else %}
+        <button type="button" class="btn btn-disabled full-width" disabled data-cancel-button hidden>Cancel order</button>
+      {% endif %}
+      <p class="muted-small">Cancellations are only possible before the kitchen starts preparing.</p>
+      <a class="btn btn-primary full-width {{ '' if can_review else 'hidden' }}" data-review-cta
+         href="{{ url_for('orders.review', order_id=order.id) }}">
+        ⭐ Rate this order
+      </a>
+      <a class="text-btn" href="{{ url_for('orders.history') }}">← All orders</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/tracking.js') }}" defer></script>
+{% endblock %}

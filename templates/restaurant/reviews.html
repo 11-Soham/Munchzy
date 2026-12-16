@@ -1,0 +1,73 @@
+{% extends "restaurant/base.html" %}
+
+{% block content %}
+<div class="owner-page-head">
+  <div>
+    <span class="eyebrow">Customer love</span>
+    <h2>{{ review_count }} review{{ 's' if review_count != 1 else '' }}</h2>
+    <p>Straight from people who ordered. The good, the great and the honest.</p>
+  </div>
+</div>
+
+<div class="review-dashboard-grid">
+  <section class="owner-panel rating-overview">
+    <div class="big-rating">{{ review_avg if review_count else '—' }}</div>
+    <div class="big-rating-stars">★★★★★</div>
+    <p>{{ review_count }} written review{{ 's' if review_count != 1 else '' }}</p>
+    <div class="rating-bars">
+      {% for star in [5, 4, 3, 2, 1] %}
+        {% set count = breakdown.get(star, 0) %}
+        <div class="rating-bar-row">
+          <span>{{ star }} ★</span>
+          <div class="rating-bar"><span style="width: {{ (count * 100 / review_count) if review_count else 0 }}%"></span></div>
+          <span>{{ count }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="owner-panel">
+    <div class="owner-panel-head">
+      <div><h2>What's working</h2><span>A quick read on the feedback</span></div>
+    </div>
+    {% if review_count %}
+      <ul class="review-insight-list">
+        <li><span>⭐</span><div><strong>{{ review_avg }} average rating</strong><p>Based on every written review for your kitchen.</p></div></li>
+        <li><span>💬</span><div><strong>{{ reviews|selectattr('comment')|list|length }} reviews with comments</strong><p>Respond by keeping the dishes consistent and packaging warm.</p></div></li>
+        <li><span>🏆</span><div><strong>5-star reviews: {{ breakdown.get(5, 0) }}</strong><p>Your happiest customers — keep doing what you're doing.</p></div></li>
+      </ul>
+    {% else %}
+      <div class="owner-empty slim"><p>Once delivered orders get rated, insights appear here.</p></div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="owner-panel">
+  <div class="owner-panel-head">
+    <div><h2>All reviews</h2><span>Newest first</span></div>
+  </div>
+  {% if reviews %}
+    <div class="owner-review-list">
+      {% for review in reviews %}
+        <article class="owner-review-card">
+          <div class="review-head">
+            <span class="review-avatar">{{ review.user_name|initials }}</span>
+            <div>
+              <strong>{{ review.user_name }}</strong>
+              <span class="review-date">{{ review.created_at|friendly_time }}</span>
+            </div>
+            <span class="review-rating">★ {{ review.rating }}</span>
+          </div>
+          <p>{{ review.comment or 'Rated without a written comment.' }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="owner-empty big">
+      <span>⭐</span>
+      <h3>No reviews yet</h3>
+      <p>Deliveries that get rated will show up here. A warm note in the packaging never hurts either.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

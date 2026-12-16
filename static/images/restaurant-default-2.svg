@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Saffron table">
+  <defs>
+    <linearGradient id="d2bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5a623"/>
+      <stop offset="0.6" stop-color="#f08a3c"/>
+      <stop offset="1" stop-color="#d95b2b"/>
+    </linearGradient>
+    <radialGradient id="d2rice" cx="42%" cy="34%" r="70%">
+      <stop offset="0" stop-color="#fff8e8"/>
+      <stop offset="1" stop-color="#f2d9a8"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#d2bg)"/>
+  <circle cx="120" cy="90" r="120" fill="#fff8e8" opacity="0.14"/>
+  <circle cx="700" cy="430" r="150" fill="#8a3d12" opacity="0.13"/>
+  <circle cx="400" cy="250" r="152" fill="#fff8e8" opacity="0.94"/>
+  <circle cx="400" cy="250" r="128" fill="#f7e6c5"/>
+  <circle cx="400" cy="250" r="106" fill="url(#d2rice)"/>
+  <g fill="#e9b54f">
+    <ellipse cx="378" cy="232" rx="22" ry="12" transform="rotate(-18 378 232)"/>
+    <ellipse cx="430" cy="260" rx="20" ry="11" transform="rotate(12 430 260)"/>
+    <ellipse cx="390" cy="292" rx="17" ry="9" transform="rotate(-10 390 292)"/>
+    <ellipse cx="356" cy="274" rx="14" ry="8" transform="rotate(20 356 274)"/>
+  </g>
+  <g fill="#b4562a">
+    <ellipse cx="420" cy="218" rx="18" ry="13" transform="rotate(16 420 218)"/>
+    <ellipse cx="362" cy="304" rx="15" ry="11" transform="rotate(-14 362 304)"/>
+    <ellipse cx="444" cy="294" rx="13" ry="10" transform="rotate(8 444 294)"/>
+  </g>
+  <g fill="#fff8e8" opacity="0.9">
+    <ellipse cx="348" cy="240" rx="16" ry="8" transform="rotate(-12 348 240)"/>
+    <ellipse cx="410" cy="276" rx="13" ry="7" transform="rotate(18 410 276)"/>
+  </g>
+  <g fill="#3f8f4f">
+    <circle cx="384" cy="308" r="6"/><circle cx="452" cy="246" r="5"/><circle cx="332" cy="282" r="4.5"/>
+  </g>
+  <path d="M300 322c30 20 64 22 96 6" stroke="#d95b2b" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.35"/>
+  <g stroke="#fff8e8" stroke-width="9" stroke-linecap="round" opacity="0.9">
+    <path d="M232 176v142M222 176c-8 16-8 34 0 48M242 176c8 16 8 34 0 48"/>
+    <path d="M568 174c-14 2-22 20-22 42 0 18 8 30 22 32v68"/>
+  </g>
+  <g fill="#fff8e8" opacity="0.5">
+    <circle cx="618" cy="150" r="4"/><circle cx="650" cy="176" r="3"/><circle cx="196" cy="370" r="3.5"/>
+  </g>
+  <text x="400" y="448" text-anchor="middle" font-family="'Baloo 2','Trebuchet MS',sans-serif" font-size="30" font-weight="700" fill="#fff8e8">Saffron table</text>
+</svg>

@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container page-head">
+  <div>
+    <span class="eyebrow">Almost dinner time</span>
+    <h1>Your cart <span class="heading-emoji">🛒</span></h1>
+    <p>One restaurant per cart, all the flavour you can fit.</p>
+  </div>
+  {% if state %}
+    <a class="see-all" href="{{ url_for('customer.restaurant_detail', restaurant_id=state.restaurant.id) }}">← Add more items</a>
+  {% endif %}
+</section>
+
+{% if not state %}
+  <section class="container empty-section">
+    <div class="empty-state cart-empty">
+      <div class="empty-emoji bounce">🛍️</div>
+      <h2>Your cart is feeling light</h2>
+      <p>Fill it with biryani, pizza, dosas or something sweet. We'll handle the rest.</p>
+      <div class="empty-actions">
+        <a class="btn btn-primary" href="{{ url_for('customer.restaurants') }}">Browse restaurants</a>
+        <a class="btn btn-quiet" href="{{ url_for('customer.home') }}">Back home</a>
+      </div>
+    </div>
+  </section>
+{% else %}
+  {% if not state.restaurant.is_open %}
+    <div class="container">
+      <div class="notice notice-warm">
+        <span>🌙</span>
+        <div><strong>{{ state.restaurant.name }} is closed right now.</strong> Your cart is saved — checkout will reopen when the kitchen does.</div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="container cart-layout">
+    <section class="cart-main">
+      <div class="cart-restaurant-strip">
+        <img src="{{ state.restaurant.image }}" alt=""
+             onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+        <div>
+          <span class="eyebrow">Ordering from</span>
+          <h2>{{ state.restaurant.name }}</h2>
+          <p>{{ state.restaurant.area }} · {{ state.restaurant.delivery_time }} min delivery</p>
+        </div>
+        <span class="open-badge {{ 'open' if state.restaurant.is_open else 'closed' }}"><span class="dot"></span>{{ 'Open' if state.restaurant.is_open else 'Closed' }}</span>
+      </div>
+
+      <div class="free-delivery-bar">
+        {% if state.bill.free_delivery_gap > 0 %}
+          <p>Add <strong>{{ state.bill.free_delivery_gap|inr }}</strong> more for free delivery 🛵</p>
+          {% set progress = ((state.bill.item_total / state.bill.free_delivery_above) * 100) %}
+        {% else %}
+          <p>🎉 You've unlocked free delivery!</p>
+          {% set progress = 100 %}
+        {% endif %}
+        <div class="progress-track"><span style="width: {{ progress if progress <= 100 else 100 }}%"></span></div>
+      </div>
+
+      <div class="cart-items">
+        {% for item in state['items'] %}
+          <article class="cart-item">
+            <div class="cart-item-media">
+              <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy"
+                   onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+              <span class="food-marker {{ 'veg' if item.is_veg else 'nonveg' }}"><span class="marker-dot"></span></span>
+            </div>
+            <div class="cart-item-info">
+              <div class="cart-item-top">
+                <div>
+                  <h3>{{ item.name }}</h3>
+                  <p class="cart-item-portion">{{ item.portion }} portion · {{ item.unit_price|inr }} each</p>
+                </div>
+                <strong class="cart-line-total">{{ item.line_total|inr }}</strong>
+              </div>
+
+              <div class="cart-item-actions">
+                <div class="qty-form">
+                  <form action="{{ url_for('orders.cart_update', item_id=item.cart_item_id) }}" method="post">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <input type="hidden" name="quantity" value="{{ item.quantity - 1 }}">
+                    <button type="submit" class="qty-btn" aria-label="Reduce quantity of {{ item.name }}">−</button>
+                  </form>
+                  <span class="qty-value">{{ item.quantity }}</span>
+                  <form action="{{ url_for('orders.cart_update', item_id=item.cart_item_id) }}" method="post">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <input type="hidden" name="quantity" value="{{ item.quantity + 1 }}">
+                    <button type="submit" class="qty-btn" aria-label="Increase quantity of {{ item.name }}">+</button>
+                  </form>
+                </div>
+                <form action="{{ url_for('orders.cart_remove', item_id=item.cart_item_id) }}" method="post" onsubmit="return confirm('Remove {{ item.name|e }} from your cart?')">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <button type="submit" class="text-btn danger">Remove</button>
+                </form>
+              </div>
+
+              <details class="instructions-box" {% if item.instructions %}open{% endif %}>
+                <summary>📝 {{ 'Cooking instructions: ' ~ item.instructions if item.instructions else 'Add cooking instructions' }}</summary>
+                <form action="{{ url_for('orders.cart_instructions', item_id=item.cart_item_id) }}" method="post">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <textarea name="instructions" maxlength="240" rows="2"
+                            placeholder="Less spicy, no onions, extra chutney…">{{ item.instructions }}</textarea>
+                  <button type="submit" class="btn btn-quiet small">Save note</button>
+                </form>
+              </details>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div class="cart-item-footer">
+        <form action="{{ url_for('orders.cart_clear') }}" method="post" onsubmit="return confirm('Clear your entire cart?')">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button type="submit" class="text-btn danger">Clear cart</button>
+        </form>
+        <span>{{ state.count }} item{{ 's' if state.count != 1 else '' }} · all from one kitchen</span>
+      </div>
+
+      <section class="coupon-section">
+        <div class="section-head compact">
+          <div>
+            <h2>Coupons &amp; offers <span class="heading-emoji">🎟️</span></h2>
+            <p>Stack the savings before checkout.</p>
+          </div>
+        </div>
+
+        {% if state.coupon %}
+          <div class="applied-coupon {{ 'invalid' if state.coupon_error else '' }}">
+            <div class="coupon-icon">🎟️</div>
+            <div>
+              <strong>{{ state.coupon.code }}</strong>
+              <span>{{ state.coupon.description }}</span>
+              {% if state.coupon_error %}
+                <small class="coupon-error">{{ state.coupon_error }}</small>
+              {% endif %}
+            </div>
+            <form action="{{ url_for('orders.cart_coupon_remove') }}" method="post">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button type="submit" class="text-btn">Remove</button>
+            </form>
+          </div>
+        {% else %}
+          <form class="coupon-form" action="{{ url_for('orders.cart_coupon') }}" method="post">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="text" name="code" placeholder="Enter coupon code" aria-label="Coupon code" autocomplete="off">
+            <button type="submit" class="btn btn-primary">Apply</button>
+          </form>
+        {% endif %}
+
+        <div class="coupon-list">
+          {% for coupon in coupons %}
+            {% if not state.coupon or state.coupon.code != coupon.code %}
+              <div class="coupon-card">
+                <div>
+                  <strong>{{ coupon.code }}</strong>
+                  <p>{{ coupon.description }}</p>
+                  <small>Min order {{ coupon.min_order|inr }}{% if coupon.first_order_only %} · first order only{% endif %}</small>
+                </div>
+                <form action="{{ url_for('orders.cart_coupon') }}" method="post">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <input type="hidden" name="code" value="{{ coupon.code }}">
+                  <button type="submit" class="text-btn">Apply →</button>
+                </form>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </section>
+    </section>
+
+    <aside class="cart-side">
+      <div class="bill-card">
+        <h2>Bill details</h2>
+        <div class="bill-rows">
+          <div><span>Item total</span><span>{{ state.bill.item_total|inr }}</span></div>
+          <div>
+            <span>Delivery fee</span>
+            <span>{% if state.bill.delivery_fee == 0 %}<span class="free-text">FREE</span>{% else %}{{ state.bill.delivery_fee|inr }}{% endif %}</span>
+          </div>
+          <div><span>GST (5%)</span><span>{{ state.bill.gst|inr }}</span></div>
+          <div><span>Platform fee</span><span>{{ state.bill.platform_fee|inr }}</span></div>
+          {% if state.bill.discount %}
+            <div class="discount-row"><span>Coupon discount</span><span>− {{ state.bill.discount|inr }}</span></div>
+          {% endif %}
+        </div>
+        <div class="bill-total">
+          <span>To pay</span>
+          <strong>{{ state.bill.grand_total|inr }}</strong>
+        </div>
+        <p class="bill-note">Payments are simulated in this demo. No money leaves your account.</p>
+        {% if state.restaurant.is_open %}
+          <a class="btn btn-primary full-width checkout-cta" href="{{ url_for('orders.checkout') }}">
+            Proceed to checkout <span aria-hidden="true">→</span>
+          </a>
+        {% else %}
+          <button type="button" class="btn btn-disabled full-width" disabled>Restaurant closed</button>
+          <p class="bill-note">Your cart will be ready when the kitchen reopens.</p>
+        {% endif %}
+        <a class="text-btn centered" href="{{ url_for('customer.restaurant_detail', restaurant_id=state.restaurant.id) }}">Add more items</a>
+      </div>
+
+      <div class="side-note-card">
+        <span>🌶️</span>
+        <p><strong>Spice level? Allergies?</strong><br>Use the cooking instructions on each item — the demo kitchen reads them.</p>
+      </div>
+    </aside>
+  </div>
+{% endif %}
+{% endblock %}

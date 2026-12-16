@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="listing-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ url_for('customer.home') }}">Home</a><span>/</span><span>Restaurants</span>
+    </nav>
+    <div class="listing-hero-row">
+      <div>
+        <span class="eyebrow">The whole menu of Bengaluru</span>
+        <h1>
+          {% if filters.q %}Results for “{{ filters.q }}”
+          {% elif filters.cuisine %}{{ filters.cuisine }} cravings, sorted
+          {% else %}All the good stuff <span class="heading-emoji">🍴</span>
+          {% endif %}
+        </h1>
+        <p class="listing-sub">{{ result_count }} kitchen{{ 's' if result_count != 1 else '' }} ready to feed you{% if filters.area %} in {{ filters.area }}{% endif %}.</p>
+      </div>
+      <div class="listing-art" aria-hidden="true">🍛🍕🌯</div>
+    </div>
+
+    <div class="listing-search-row">
+      <input class="listing-search" type="search" name="q" form="filtersForm" value="{{ filters.q }}"
+             placeholder="Search restaurant, dish or cuisine…" aria-label="Search" data-listing-search>
+      <div class="sort-control">
+        <label for="sortTop">Sort by</label>
+        <form action="{{ url_for('customer.restaurants') }}" method="get" id="sortForm">
+          <input type="hidden" name="q" value="{{ filters.q }}">
+          <input type="hidden" name="area" value="{{ filters.area }}">
+          {% if filters.veg %}<input type="hidden" name="veg" value="1">{% endif %}
+          <input type="hidden" name="rating" value="{{ filters.rating }}">
+          <input type="hidden" name="delivery" value="{{ filters.delivery }}">
+          <input type="hidden" name="price" value="{{ filters.price }}">
+          <input type="hidden" name="cuisine" value="{{ filters.cuisine }}">
+          {% if filters.offers %}<input type="hidden" name="offers" value="1">{% endif %}
+          <select name="sort" id="sortTop" data-auto-submit>
+            <option value="relevance" {% if filters.sort == 'relevance' %}selected{% endif %}>Relevance</option>
+            <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Rating</option>
+            <option value="delivery" {% if filters.sort == 'delivery' %}selected{% endif %}>Delivery time</option>
+            <option value="cost_low" {% if filters.sort == 'cost_low' %}selected{% endif %}>Cost: low to high</option>
+            <option value="cost_high" {% if filters.sort == 'cost_high' %}selected{% endif %}>Cost: high to low</option>
+          </select>
+        </form>
+      </div>
+      <button type="button" class="btn btn-quiet filter-toggle" data-filter-toggle aria-expanded="false">
+        ⚙️ Filters {% if filter_count %}<span class="count-badge">{{ filter_count }}</span>{% endif %}
+      </button>
+    </div>
+  </div>
+</section>
+
+<div class="container listing-layout">
+  <aside class="filter-panel" id="filterPanel">
+    <form action="{{ url_for('customer.restaurants') }}" method="get" id="filtersForm" data-filter-form>
+      <input type="hidden" name="sort" value="{{ filters.sort }}">
+      <div class="filter-head">
+        <h2>Filters</h2>
+        <a href="{{ url_for('customer.restaurants') }}" class="reset-link">Reset all</a>
+      </div>
+
+      <div class="filter-group">
+        <h3>Area</h3>
+        <select name="area" data-auto-submit aria-label="Filter by area">
+          <option value="">All Bengaluru</option>
+          {% for area in areas %}
+            <option value="{{ area }}" {% if filters.area == area %}selected{% endif %}>{{ area }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <h3>Food preference</h3>
+        <label class="switch-row">
+          <span><span class="veg-dot"></span> Pure veg only</span>
+          <input type="checkbox" name="veg" value="1" {% if filters.veg %}checked{% endif %} data-auto-submit>
+        </label>
+        <label class="switch-row">
+          <span>🏷️ Has an offer</span>
+          <input type="checkbox" name="offers" value="1" {% if filters.offers %}checked{% endif %} data-auto-submit>
+        </label>
+      </div>
+
+      <div class="filter-group">
+        <h3>Rating</h3>
+        <div class="choice-chips">
+          <label class="choice-chip"><input type="radio" name="rating" value="" {% if not filters.rating %}checked{% endif %} data-auto-submit><span>Any</span></label>
+          <label class="choice-chip"><input type="radio" name="rating" value="4.0" {% if filters.rating == '4.0' %}checked{% endif %} data-auto-submit><span>★ 4.0+</span></label>
+          <label class="choice-chip"><input type="radio" name="rating" value="4.5" {% if filters.rating == '4.5' %}checked{% endif %} data-auto-submit><span>★ 4.5+</span></label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h3>Delivery time</h3>
+        <select name="delivery" data-auto-submit aria-label="Maximum delivery time">
+          <option value="">Any time</option>
+          <option value="20" {% if filters.delivery == '20' %}selected{% endif %}>Under 20 min</option>
+          <option value="30" {% if filters.delivery == '30' %}selected{% endif %}>Under 30 min</option>
+          <option value="45" {% if filters.delivery == '45' %}selected{% endif %}>Under 45 min</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <h3>Price for two</h3>
+        <div class="choice-chips vertical">
+          <label class="choice-chip"><input type="radio" name="price" value="" {% if not filters.price %}checked{% endif %} data-auto-submit><span>Any price</span></label>
+          <label class="choice-chip"><input type="radio" name="price" value="under-300" {% if filters.price == 'under-300' %}checked{% endif %} data-auto-submit><span>Under ₹300</span></label>
+          <label class="choice-chip"><input type="radio" name="price" value="300-500" {% if filters.price == '300-500' %}checked{% endif %} data-auto-submit><span>₹300 – ₹500</span></label>
+          <label class="choice-chip"><input type="radio" name="price" value="500-800" {% if filters.price == '500-800' %}checked{% endif %} data-auto-submit><span>₹500 – ₹800</span></label>
+          <label class="choice-chip"><input type="radio" name="price" value="above-800" {% if filters.price == 'above-800' %}checked{% endif %} data-auto-submit><span>₹800+</span></label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h3>Cuisine</h3>
+        <select name="cuisine" data-auto-submit aria-label="Filter by cuisine">
+          <option value="">All cuisines</option>
+          {% for cuisine in cuisines %}
+            <option value="{{ cuisine }}" {% if filters.cuisine == cuisine %}selected{% endif %}>{{ cuisine }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <noscript><button class="btn btn-primary full-width" type="submit">Apply filters</button></noscript>
+    </form>
+  </aside>
+
+  <section class="listing-results">
+    <div class="active-filter-row">
+      <span class="result-count">{{ result_count }} result{{ 's' if result_count != 1 else '' }}</span>
+      {% if filters.q %}<span class="active-chip">Search: {{ filters.q }}</span>{% endif %}
+      {% if filters.area %}<span class="active-chip">📍 {{ filters.area }}</span>{% endif %}
+      {% if filters.cuisine %}<span class="active-chip">🍴 {{ filters.cuisine }}</span>{% endif %}
+      {% if filters.veg %}<span class="active-chip">🌿 Pure veg</span>{% endif %}
+      {% if filters.rating %}<span class="active-chip">★ {{ filters.rating }}+</span>{% endif %}
+      {% if filters.delivery %}<span class="active-chip">⚡ Under {{ filters.delivery }} min</span>{% endif %}
+      {% if filters.offers %}<span class="active-chip">🏷️ Offers</span>{% endif %}
+      {% if filter_count %}<a class="active-chip clear" href="{{ url_for('customer.restaurants') }}">Clear ✕</a>{% endif %}
+    </div>
+
+    {% if results %}
+      <div class="restaurant-grid listing-grid">
+        {% for restaurant in results %}
+          {% include "partials/restaurant_card.html" %}
+        {% endfor %}
+      </div>
+      <div class="results-end">
+        <span>That's all {{ result_count }} of them. Still hungry? <a href="{{ url_for('customer.home') }}">Try another area</a>.</span>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-emoji">🕵️</div>
+        <h2>Nothing matches that craving</h2>
+        <p>Try loosening a filter or searching for something else. The kitchens are still out there.</p>
+        <a class="btn btn-primary" href="{{ url_for('customer.restaurants') }}">Clear filters &amp; browse</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="{{ url_for('customer.home') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" class="brand-mark">
+        <span class="brand-word">Munchzy<span class="brand-dot">.</span></span>
+      </a>
+      <p>Big flavours, small distances.<br>Made with 🧡 in Bengaluru.</p>
+      <div class="footer-socials">
+        <span title="Demo project">🌐</span>
+        <span title="Demo project">📸</span>
+        <span title="Demo project">🐦</span>
+      </div>
+    </div>
+
+    <div class="footer-column">
+      <h4>Discover</h4>
+      <a href="{{ url_for('customer.restaurants', cuisine='Biryani') }}">Biryani</a>
+      <a href="{{ url_for('customer.restaurants', cuisine='Pizza') }}">Pizza</a>
+      <a href="{{ url_for('customer.restaurants', cuisine='South Indian') }}">South Indian</a>
+      <a href="{{ url_for('customer.restaurants', offers='1') }}">Offers near you</a>
+    </div>
+
+    <div class="footer-column">
+      <h4>Munchzy</h4>
+      <a href="{{ url_for('customer.restaurants') }}">All restaurants</a>
+      {% if not current_user or current_user.role == 'customer' %}
+        <a href="{{ url_for('orders.history') }}">Your orders</a>
+        <a href="{{ url_for('customer.favorites') }}">Favourites</a>
+      {% endif %}
+      <a href="{{ url_for('auth.signup_owner') }}">Partner with us</a>
+    </div>
+
+    <div class="footer-column footer-note">
+      <h4>Good to know</h4>
+      <p>This is a portfolio demo. Payments are simulated, no real food is delivered, and the app runs entirely on your machine.</p>
+      <span class="footer-pill">🔐 Demo only</span>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© {{ now.year }} Munchzy. Built for the love of food.</span>
+    <span class="footer-legal">Privacy · Terms · <a href="{{ url_for('customer.home') }}">Hungry again?</a></span>
+  </div>
+</footer>

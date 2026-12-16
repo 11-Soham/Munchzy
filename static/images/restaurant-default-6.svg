@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Chilli street">
+  <defs>
+    <linearGradient id="d6bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#241014"/>
+      <stop offset="0.55" stop-color="#57171d"/>
+      <stop offset="1" stop-color="#b4232d"/>
+    </linearGradient>
+    <radialGradient id="d6noodle" cx="42%" cy="34%" r="72%">
+      <stop offset="0" stop-color="#ffe0a0"/>
+      <stop offset="1" stop-color="#e08a2c"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#d6bg)"/>
+  <circle cx="680" cy="80" r="140" fill="#ff8a5c" opacity="0.14"/>
+  <circle cx="100" cy="440" r="130" fill="#12060a" opacity="0.5"/>
+  <circle cx="400" cy="250" r="152" fill="#fff3df" opacity="0.95"/>
+  <circle cx="400" cy="250" r="128" fill="#f4dcc0"/>
+  <circle cx="400" cy="250" r="106" fill="url(#d6noodle)"/>
+  <g stroke="#c86a18" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M330 230c26 20 52 0 78 20s52 0 72-16"/>
+    <path d="M338 268c24 18 48 0 72 18s46 0 66-14"/>
+    <path d="M352 304c22 16 44 0 66 16s40 0 58-12"/>
+  </g>
+  <g fill="#3f8f4f">
+    <ellipse cx="374" cy="220" rx="20" ry="11" transform="rotate(-24 374 220)"/>
+    <ellipse cx="442" cy="300" rx="18" ry="10" transform="rotate(16 442 300)"/>
+  </g>
+  <g fill="#b4232d">
+    <ellipse cx="420" cy="232" rx="16" ry="8" transform="rotate(18 420 232)"/>
+    <ellipse cx="356" cy="286" rx="13" ry="7" transform="rotate(-12 356 286)"/>
+  </g>
+  <g fill="#fff3df" opacity="0.9">
+    <circle cx="398" cy="318" r="3"/><circle cx="462" cy="244" r="2.6"/><circle cx="346" cy="248" r="2.4"/>
+  </g>
+  <g stroke="#f4dcc0" stroke-width="7" stroke-linecap="round" opacity="0.85">
+    <path d="M256 156 442 330"/>
+    <path d="M278 148 458 308"/>
+  </g>
+  <g fill="#ff8a5c" opacity="0.18">
+    <circle cx="640" cy="330" r="46"/><circle cx="160" cy="150" r="30"/>
+  </g>
+  <text x="400" y="448" text-anchor="middle" font-family="'Baloo 2','Trebuchet MS',sans-serif" font-size="30" font-weight="700" fill="#fff3df">Chilli street</text>
+</svg>

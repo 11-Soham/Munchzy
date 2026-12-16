@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-page signup-page">
+  <div class="container auth-shell">
+    <aside class="auth-art signup-art">
+      <a class="auth-logo" href="{{ url_for('customer.home') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="">
+        <span class="brand-word">Munchzy<span class="brand-dot">.</span></span>
+      </a>
+      <div class="auth-art-copy">
+        <span class="eyebrow">Join the table</span>
+        <h1>Good food starts<br>with a <span class="scribble">signup.</span></h1>
+        <p>One account gets you 25 kitchens, live tracking and all the coupons. No delivery fee drama.</p>
+      </div>
+      <ul class="auth-perks">
+        <li>🛵 Live order tracking</li>
+        <li>💚 Save favourite restaurants</li>
+        <li>🎟️ First-order offers</li>
+        <li>📍 Multiple delivery addresses</li>
+      </ul>
+      <div class="auth-art-note">
+        <strong>Just browsing?</strong>
+        <span>You can sign up later — the menus aren't going anywhere.</span>
+      </div>
+    </aside>
+
+    <div class="auth-card wide">
+      <div class="auth-card-head">
+        <span class="eyebrow">Customer signup</span>
+        <h2>Let's get you fed.</h2>
+        <p>Tell us where to deliver and we'll handle the rest.</p>
+      </div>
+
+      <form action="{{ url_for('auth.signup_customer') }}" method="post" class="auth-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+        <div class="form-section-label"><span>1</span> Your details</div>
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>Full name</span>
+            <input type="text" name="name" value="{{ form.get('name', '') }}" placeholder="Aarav Mehta" required minlength="2">
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" name="email" value="{{ form.get('email', '') }}" placeholder="you@example.com" required autocomplete="email">
+          </label>
+          <label class="field">
+            <span>Mobile number</span>
+            <input type="tel" name="mobile" value="{{ form.get('mobile', '') }}" placeholder="98765 43210" pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" required>
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input type="password" name="password" minlength="6" placeholder="At least 6 characters" autocomplete="new-password" required>
+          </label>
+          <label class="field">
+            <span>Confirm password</span>
+            <input type="password" name="confirm" minlength="6" placeholder="Same again" autocomplete="new-password" required>
+          </label>
+        </div>
+
+        <div class="form-section-label"><span>2</span> Delivery address</div>
+        <div class="form-grid">
+          <label class="field">
+            <span>Label</span>
+            <select name="label">
+              <option {% if form.get('label') == 'Home' %}selected{% endif %}>Home</option>
+              <option {% if form.get('label') == 'Work' %}selected{% endif %}>Work</option>
+              <option {% if form.get('label') == 'Other' %}selected{% endif %}>Other</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>House / flat / building</span>
+            <input type="text" name="house" value="{{ form.get('house', '') }}" placeholder="Flat 402, Palm Meadows" required>
+          </label>
+          <label class="field span-2">
+            <span>Street / society</span>
+            <input type="text" name="street" value="{{ form.get('street', '') }}" placeholder="80 Feet Road, 4th Block" required>
+          </label>
+          <label class="field">
+            <span>Area</span>
+            <select name="area" required>
+              <option value="">Choose area</option>
+              {% for area in areas %}
+                <option {% if form.get('area') == area %}selected{% endif %}>{{ area }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="field">
+            <span>City</span>
+            <input type="text" name="city" value="{{ form.get('city', 'Bengaluru') }}" required>
+          </label>
+          <label class="field">
+            <span>Pincode</span>
+            <input type="text" name="pincode" value="{{ form.get('pincode', '') }}" placeholder="560034" pattern="\d{6}" maxlength="6" inputmode="numeric" required>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary full-width">Create my account <span aria-hidden="true">→</span></button>
+        <p class="auth-fineprint">By signing up you agree this is a demo project, not a real food service.</p>
+      </form>
+
+      <div class="auth-divider"><span>Already have an account?</span></div>
+      <div class="auth-alt-actions">
+        <a class="btn btn-quiet" href="{{ url_for('auth.login') }}">Log in instead</a>
+        <a class="btn btn-quiet" href="{{ url_for('auth.signup_owner') }}">I own a restaurant</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+<article class="restaurant-card {% if not restaurant.is_open %}is-closed{% endif %}">
+  <a class="restaurant-link" href="{{ url_for('customer.restaurant_detail', restaurant_id=restaurant.id) }}">
+    <div class="restaurant-media">
+      <img src="{{ restaurant.image }}" alt="{{ restaurant.name }}"
+           loading="lazy"
+           onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/fallback-food.svg') }}'">
+      <div class="media-shade"></div>
+      {% if restaurant.offer %}
+        <span class="offer-ribbon">🏷️ {{ restaurant.offer }}</span>
+      {% endif %}
+      <span class="open-badge {{ 'open' if restaurant.is_open else 'closed' }}">
+        <span class="dot"></span>{{ 'Open now' if restaurant.is_open else 'Closed' }}
+      </span>
+      <span class="delivery-chip">🛵 {{ restaurant.delivery_time }} min</span>
+    </div>
+
+    <div class="restaurant-body">
+      <div class="restaurant-title-row">
+        <h3>{{ restaurant.name }}</h3>
+        <span class="rating-pill" title="{{ restaurant.rating }} out of 5">
+          ★ {{ '%.1f'|format(restaurant.rating) }}
+        </span>
+      </div>
+      <p class="restaurant-cuisines">{{ restaurant.cuisines }}</p>
+      <div class="restaurant-meta">
+        <span>{{ restaurant.price_for_two|inr }} for two</span>
+        <span class="meta-dot">•</span>
+        <span>📍 {{ restaurant.area }}</span>
+      </div>
+      <div class="restaurant-tags">
+        {% if restaurant.veg_type == 'veg' %}
+          <span class="mini-tag veg">🌿 Pure veg</span>
+        {% endif %}
+        {% if restaurant.rating >= 4.4 %}
+          <span class="mini-tag">⭐ Top rated</span>
+        {% endif %}
+        {% if restaurant.delivery_time <= 30 %}
+          <span class="mini-tag">⚡ Fast</span>
+        {% endif %}
+      </div>
+    </div>
+  </a>
+
+  {% if not current_user or current_user.role == 'customer' %}
+    <button type="button"
+            class="fav-btn {% if restaurant.id in favorite_ids %}is-fav{% endif %}"
+            data-favorite="{{ restaurant.id }}"
+            aria-pressed="{{ 'true' if restaurant.id in favorite_ids else 'false' }}"
+            aria-label="{{ 'Remove' if restaurant.id in favorite_ids else 'Add' }} {{ restaurant.name }} {{ 'from' if restaurant.id in favorite_ids else 'to' }} favourites">
+      <span aria-hidden="true">{{ '♥' if restaurant.id in favorite_ids else '♡' }}</span>
+    </button>
+  {% endif %}
+</article>

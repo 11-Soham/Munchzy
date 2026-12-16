@@ -1,0 +1,49 @@
+# Byte-compiled / cached files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Local database and Flask instance folder
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded images (demo defaults live in static/images)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Screenshots: keep the folder, don't commit large local captures
+docs/screenshots/*
+!docs/screenshots/.gitkeep
+
+# Test / tooling caches
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp

@@ -186,7 +186,7 @@ munchzy/
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/your-username/munchzy.git
+git clone https://github.com/11-Soham/Munchzy.git
 cd munchzy
 
 python -m venv .venv
@@ -201,7 +201,7 @@ python app.py
 ### macOS / Linux
 
 ```bash
-git clone https://github.com/your-username/munchzy.git
+git clone https://github.com/11-Soham/Munchzy.git
 cd munchzy
 
 python3 -m venv .venv

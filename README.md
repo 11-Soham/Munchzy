@@ -325,7 +325,7 @@ coupons (standalone, applied by code)
 
 **Your Name**
 
-- GitHub: [@your-username](https://github.com/your-username)
+- GitHub: [@11-Soham](https://github.com/11-Soham)
 - LinkedIn: [in/your-username](https://www.linkedin.com/in/your-username/)
 - Portfolio: [your-site.dev](https://your-site.dev)
 
@@ -335,6 +335,6 @@ coupons (standalone, applied by code)
 
 ## License
 
-Released under the [MIT License](LICENSE).
+MIT © 2026 Soham Parab. See [LICENSE](LICENSE).
 
 Munchzy is a demo project. It is not affiliated with Swiggy, Zomato or any real restaurant. Restaurant names, addresses, prices, reviews and delivery partners are fictional or used for demonstration only.

@@ -329,7 +329,6 @@ coupons (standalone, applied by code)
 - LinkedIn: [in/your-username](https://www.linkedin.com/in/your-username/)
 - Portfolio: [your-site.dev](https://your-site.dev)
 
-> Replace the placeholders above with your own links before publishing.
 
 ---
 
